@@ -1,0 +1,9 @@
+/vendor/
+/var/cache/
+/var/log/
+/var/*.db
+/config/reference.php
+/.env.local
+/.env.*.local
+/composer.phar
+.DS_Store

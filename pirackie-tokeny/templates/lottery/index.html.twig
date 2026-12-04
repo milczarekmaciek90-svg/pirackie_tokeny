@@ -1,0 +1,152 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Losowanie — PirackieTokeny{% endblock %}
+
+{% block body %}
+    <section class="card">
+        <h2 style="margin-top:0;">{{ 'gamification.wheel_title'|trans }}</h2>
+        <p class="muted" id="lottery-disclaimer">
+            Tokeny stanowią wyłącznie darmową walutę wirtualną bez wartości pieniężnej i nie ma możliwości zakupu ich za prawdziwe środki.
+        </p>
+
+        <div class="lottery-bar">
+            <span>Twoje saldo: <strong id="lottery-balance">{{ app.user.tokenBalance }}</strong> tokenów</span>
+            <span>Koszt losowania: <strong id="lottery-cost">100</strong> tokenów</span>
+            <button type="button" id="spin-btn" class="btn btn-primary" disabled>Losuj przedmiot</button>
+        </div>
+
+        <div id="lottery-feedback" class="alert" hidden></div>
+    </section>
+
+    <section class="card">
+        <h3 style="margin-top:0;">Pula przedmiotów kosmetycznych</h3>
+        <div class="table-wrap">
+            <table class="intervals-table">
+                <thead>
+                    <tr>
+                        <th>Nazwa</th>
+                        <th>Typ</th>
+                        <th>Rzadkość</th>
+                        <th>Szansa</th>
+                    </tr>
+                </thead>
+                <tbody id="lottery-pool-body">
+                    <tr><td colspan="4" class="muted">Ładowanie puli nagród...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <h3 style="margin-top:0;">Twój ekwipunek</h3>
+        <div id="inventory-list" class="daily-grid">
+            {% if inventory is empty %}
+                <p class="muted" id="inventory-empty">Nie masz jeszcze żadnych przedmiotów. Wylosuj pierwszy powyżej!</p>
+            {% else %}
+                {% for entry in inventory %}
+                    <article class="daily-tile" data-item-id="{{ entry.cosmeticItem.id }}">
+                        <div class="daily-date">{{ entry.cosmeticItem.name }}</div>
+                        <div class="muted">{{ entry.cosmeticItem.type }} • {{ entry.cosmeticItem.rarity }}</div>
+                        <div style="margin-top:0.35rem;font-weight:700;">Ilość: <span class="inv-qty">{{ entry.quantity }}</span></div>
+                    </article>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+(() => {
+    const spinBtn = document.getElementById('spin-btn');
+    const feedback = document.getElementById('lottery-feedback');
+    const balanceEl = document.getElementById('lottery-balance');
+    const topbarEl = document.getElementById('topbar-tokens');
+    const costEl = document.getElementById('lottery-cost');
+    const poolBody = document.getElementById('lottery-pool-body');
+    const invList = document.getElementById('inventory-list');
+
+    let csrfToken = '';
+
+    function esc(v) {
+        return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    async function loadPool() {
+        const res = await fetch('{{ path('api_lottery_pool') }}', { headers: { Accept: 'application/json' } });
+        const data = await res.json();
+        csrfToken = data.csrf_token || '';
+        costEl.textContent = data.spin_cost;
+        balanceEl.textContent = data.token_balance;
+
+        poolBody.innerHTML = (data.pool || [])
+            .map((item) => `
+                <tr>
+                    <td><strong>${esc(item.name)}</strong></td>
+                    <td>${esc(item.type)}</td>
+                    <td>${esc(item.rarity)}</td>
+                    <td>${Number(item.probability_percent).toFixed(2)}%</td>
+                </tr>`)
+            .join('');
+
+        spinBtn.disabled = false;
+    }
+
+    spinBtn.addEventListener('click', async () => {
+        spinBtn.disabled = true;
+        feedback.hidden = true;
+
+        try {
+            const res = await fetch('{{ path('api_lottery_spin') }}', {
+                method: 'POST',
+                headers: {
+                    Accept: 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                }
+            });
+            const data = await res.json();
+
+            if (!res.ok) {
+                feedback.className = 'alert alert-error';
+                feedback.textContent = data.error || 'Nie udało się wykonać losowania.';
+                feedback.hidden = false;
+                return;
+            }
+
+            balanceEl.textContent = data.token_balance;
+            if (topbarEl) topbarEl.textContent = `Tokeny: ${data.token_balance}`;
+
+            const dupInfo = data.is_duplicate ? ` (duplikat — masz już ${data.quantity} szt.)` : ' (nowy przedmiot!)';
+            feedback.className = 'alert alert-success';
+            feedback.textContent = `Wylosowano: ${data.item.name} [${data.item.rarity}]${dupInfo}`;
+            feedback.hidden = false;
+
+            const emptyEl = document.getElementById('inventory-empty');
+            if (emptyEl) emptyEl.remove();
+
+            const existing = invList.querySelector(`[data-item-id="${data.item.id}"]`);
+            if (existing) {
+                existing.querySelector('.inv-qty').textContent = data.quantity;
+            } else {
+                const tile = document.createElement('article');
+                tile.className = 'daily-tile';
+                tile.dataset.itemId = data.item.id;
+                tile.innerHTML = `
+                    <div class="daily-date">${esc(data.item.name)}</div>
+                    <div class="muted">${esc(data.item.type)} • ${esc(data.item.rarity)}</div>
+                    <div style="margin-top:0.35rem;font-weight:700;">Ilość: <span class="inv-qty">${data.quantity}</span></div>`;
+                invList.prepend(tile);
+            }
+        } catch (err) {
+            feedback.className = 'alert alert-error';
+            feedback.textContent = 'Błąd połączenia z serwerem.';
+            feedback.hidden = false;
+        } finally {
+            spinBtn.disabled = false;
+        }
+    });
+
+    loadPool();
+})();
+</script>
+{% endblock %}

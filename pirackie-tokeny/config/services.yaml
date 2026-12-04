@@ -1,0 +1,19 @@
+parameters:
+    app.supported_locales: ['pl', 'en', 'uk']
+    app.default_weather_data_path: '%kernel.project_dir%/data/generated_weather.json'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        bind:
+            $projectDir: '%kernel.project_dir%'
+            $defaultDataPath: '%app.default_weather_data_path%'
+            $supportedLocales: '%app.supported_locales%'
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'

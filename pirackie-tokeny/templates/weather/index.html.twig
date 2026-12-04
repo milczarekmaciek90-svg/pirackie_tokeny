@@ -1,0 +1,112 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'app.title'|trans }} — {{ 'nav.home'|trans }}{% endblock %}
+
+{% block body %}
+    <div data-controller="city-search">
+        <section class="card search-card">
+            <form data-action="submit->city-search#onSubmit" novalidate>
+                <label for="city-input" class="search-label">{{ 'nav.home'|trans }}</label>
+                <div class="search-row">
+                    <input
+                        id="city-input"
+                        type="search"
+                        class="search-input"
+                        placeholder="{{ 'weather.search_placeholder'|trans }}"
+                        autocomplete="off"
+                        data-city-search-target="input"
+                        data-action="input->city-search#onInput"
+                    >
+                    <button type="submit" class="btn btn-primary">{{ 'nav.home'|trans }}</button>
+                </div>
+                <p class="hint">{{ 'weather.search_min_chars'|trans }}</p>
+            </form>
+
+            <div class="autocomplete-list" data-city-search-target="suggestions" hidden></div>
+            <div class="quick-cities" data-city-search-target="quickList"></div>
+        </section>
+
+        <section class="alert alert-error" role="alert" data-city-search-target="errorBox" hidden>
+            <strong data-city-search-target="errorTitle">Błąd</strong>
+            <p data-city-search-target="errorMessage"></p>
+        </section>
+
+        <section class="alert alert-empty" role="status" data-city-search-target="emptyBox" hidden>
+            <strong>{{ 'weather.no_results'|trans }}</strong>
+            <p data-city-search-target="emptyMessage"></p>
+            <div class="quick-cities" data-city-search-target="emptySuggestions"></div>
+        </section>
+
+        <section
+            class="card forecast-card"
+            data-city-search-target="forecastSection"
+            data-controller="forecast-toggle"
+            hidden
+        >
+            <div class="city-header">
+                <div>
+                    <h2 data-city-search-target="cityName">—</h2>
+                    <p class="muted" data-city-search-target="stationInfo">—</p>
+                </div>
+                <div class="current-temp">
+                    <span class="temp-value" data-city-search-target="currentTemp">—</span>
+                    <span class="muted" data-city-search-target="currentCondition">—</span>
+                </div>
+            </div>
+
+            <div class="tabs" role="tablist" aria-label="Tryb prognozy">
+                <button
+                    type="button"
+                    role="tab"
+                    class="tab-btn is-active"
+                    aria-selected="true"
+                    data-forecast-toggle-target="dailyBtn"
+                    data-action="click->forecast-toggle#showDaily"
+                >
+                    {{ 'weather.daily_view'|trans }}
+                </button>
+                <button
+                    type="button"
+                    role="tab"
+                    class="tab-btn"
+                    aria-selected="false"
+                    data-forecast-toggle-target="intervalsBtn"
+                    data-action="click->forecast-toggle#showIntervals"
+                >
+                    {{ 'weather.intervals_3h_view'|trans }}
+                </button>
+            </div>
+
+            <div data-forecast-toggle-target="dailyPanel">
+                <div class="daily-grid" data-city-search-target="dailyContainer"></div>
+            </div>
+
+            <div data-forecast-toggle-target="intervalsPanel" hidden>
+                <div class="table-wrap">
+                    <table class="intervals-table">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Godzina</th>
+                                <th>{{ 'nav.home'|trans }}</th>
+                                <th>{{ 'weather.temperature_unit'|trans }}</th>
+                                <th>{{ 'weather.humidity'|trans }}</th>
+                                <th>{{ 'weather.wind'|trans }}</th>
+                                <th>{{ 'weather.pressure'|trans }}</th>
+                            </tr>
+                        </thead>
+                        <tbody data-city-search-target="intervalsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    <script>
+        window.WEATHER_DATA = {{ citiesJson|raw }};
+    </script>
+    <script src="https://unpkg.com/@hotwired/stimulus@3.2.2/dist/stimulus.umd.js"></script>
+    <script src="{{ asset('js/app.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale|default('pl') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ 'app.title'|trans }}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-inner">
+            <a href="{{ path('app_home') }}" class="brand-link">{{ 'app.title'|trans }}</a>
+            <nav class="top-nav">
+                <a href="{{ path('app_home') }}" class="nav-link">{{ 'nav.home'|trans }}</a>
+                {% if app.user %}
+                    <a href="{{ path('app_lottery_page') }}" class="nav-link">{{ 'nav.lottery'|trans }}</a>
+                    <span class="token-badge" id="topbar-tokens">{{ 'gamification.tokens_label'|trans }}: {{ app.user.tokenBalance }}</span>
+                    <span class="muted">{{ app.user.username }}</span>
+                    <a href="{{ path('app_logout') }}" class="nav-link">{{ 'nav.logout'|trans }}</a>
+                {% else %}
+                    <a href="{{ path('app_login') }}" class="nav-link">{{ 'nav.login'|trans }}</a>
+                    <a href="{{ path('app_register') }}" class="btn btn-primary nav-btn">{{ 'nav.register'|trans }}</a>
+                {% endif %}
+                <span class="locale-switcher" aria-label="Language">
+                    {% for loc in ['pl', 'en', 'uk'] %}
+                        <a
+                            href="{{ path('app_switch_locale', {locale: loc}) }}"
+                            class="nav-link locale-link {{ app.request.locale == loc ? 'is-active' : '' }}"
+                        >{{ loc|upper }}</a>
+                    {% endfor %}
+                </span>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ label == 'success' ? 'success' : 'error' }}" role="status">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endfor %}
+
+        {% block body %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div>{{ 'footer.demo_disclaimer'|trans }}</div>
+            <div>{{ 'gamification.virtual_currency_notice'|trans }}</div>
+        </div>
+    </footer>
+
+    {% block javascripts %}{% endblock %}
+</body>
+</html>

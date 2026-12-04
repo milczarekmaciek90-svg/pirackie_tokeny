@@ -1,0 +1,56 @@
+app:
+    title: "PirackieTokeny"
+
+nav:
+    home: "Weather"
+    login: "Log in"
+    register: "Register"
+    logout: "Log out"
+    lottery: "Wheel of Fortune"
+    inventory: "Inventory"
+    admin: "Admin panel"
+
+weather:
+    search_placeholder: "Search for a city..."
+    search_min_chars: "Enter at least 3 characters to see suggestions."
+    no_results: "No weather data found for the given city."
+    daily_view: "Daily forecast"
+    intervals_3h_view: "3-hour intervals"
+    temperature_unit: "°C"
+    wind: "Wind"
+    humidity: "Humidity"
+    pressure: "Pressure"
+    states:
+        sun: "Sunny"
+        clouds: "Cloudy"
+        rain: "Rain"
+        snow: "Snow"
+        storm: "Storm"
+        fog: "Fog"
+
+gamification:
+    tokens_label: "Tokens"
+    daily_bonus_received: "Daily token bonus awarded!"
+    wheel_title: "Wheel of Fortune"
+    trade_up_title: "Trade-Up Contracts"
+    virtual_currency_notice: "Tokens are strictly free virtual currency with no monetary value and cannot be purchased for real money."
+
+characters:
+    brainrot:
+        sun: "Full sun! Put on your sunglasses and farm some tokens."
+        clouds: "Cloudy like right before an exam, no rain yet."
+        rain: "Tung tung tung sahur grabs an umbrella — it's pouring!"
+        snow: "Snowing hard, grab a hat before the servers freeze."
+        storm: "Thunder outside! Better stay indoors and spin the wheel."
+        fog: "Fog so thick you can barely see the weather station."
+
+footer:
+    demo_disclaimer: "Forecasts are for demonstration purposes only. In case of weather hazards, follow official emergency alerts."
+
+error:
+    not_found: "The requested page was not found."
+    server_error: "An unexpected server error occurred."
+
+confirm:
+    delete_record: "Are you sure you want to delete the selected record?"
+    trade_up_destroy: "Are you sure you want to destroy 10 common items to roll 1 higher-rarity item?"

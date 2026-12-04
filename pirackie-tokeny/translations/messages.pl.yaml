@@ -1,0 +1,56 @@
+app:
+    title: "PirackieTokeny"
+
+nav:
+    home: "Pogoda"
+    login: "Zaloguj się"
+    register: "Rejestracja"
+    logout: "Wyloguj się"
+    lottery: "Koło Fortuny"
+    inventory: "Ekwipunek"
+    admin: "Panel admina"
+
+weather:
+    search_placeholder: "Wyszukaj miejscowość..."
+    search_min_chars: "Wpisz co najmniej 3 znaki, aby zobaczyć podpowiedzi."
+    no_results: "Brak danych pogodowych dla podanej miejscowości."
+    daily_view: "Prognoza dzienna"
+    intervals_3h_view: "Interwały 3-godzinne"
+    temperature_unit: "°C"
+    wind: "Wiatr"
+    humidity: "Wilgotność"
+    pressure: "Ciśnienie"
+    states:
+        sun: "Słonecznie"
+        clouds: "Pochmurno"
+        rain: "Deszcz"
+        snow: "Śnieg"
+        storm: "Burza"
+        fog: "Mgła"
+
+gamification:
+    tokens_label: "Tokeny"
+    daily_bonus_received: "Przyznano dzienny bonus tokenów!"
+    wheel_title: "Koło Fortuny"
+    trade_up_title: "Kontrakty Wymiany"
+    virtual_currency_notice: "Tokeny to wyłącznie darmowa waluta wirtualna bez wartości pieniężnej — nie można ich kupić za prawdziwe środki."
+
+characters:
+    brainrot:
+        sun: "Pełna lampa! Okulary na nos i można zdobywać tokeny."
+        clouds: "Chmury jak przed kolokwium, ale jeszcze bez deszczu."
+        rain: "Tung tung tung sahur wyciąga parasol — leje z nieba!"
+        snow: "Śnieg pada, zakładaj czapkę zanim zamarzną serwery."
+        storm: "Grzmi! Lepiej zostać w domu i zakręcić kołem."
+        fog: "Mgła taka, że nie widać stacji pomiarowej."
+
+footer:
+    demo_disclaimer: "Prognozy mają charakter demonstracyjny. W przypadku zagrożeń pogodowych korzystaj z oficjalnych komunikatów służb."
+
+error:
+    not_found: "Nie znaleziono żądanej strony."
+    server_error: "Wystąpił nieoczekiwany błąd serwera."
+
+confirm:
+    delete_record: "Czy na pewno chcesz usunąć wybrany rekord?"
+    trade_up_destroy: "Czy na pewno chcesz zniszczyć 10 pospolitych przedmiotów w zamian za 1 losowy wyższej rzadkości?"
