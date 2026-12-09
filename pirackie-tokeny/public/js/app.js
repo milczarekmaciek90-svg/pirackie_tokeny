@@ -63,6 +63,11 @@
         targets.stationInfo.textContent = `Stacja: ${city.station}`;
 
         const current = city.intervals[0] || city.daily[0];
+        const characterImage = document.querySelector('#weather-character');
+        if (characterImage) {
+            characterImage.src = getWeatherVisual(current.weatherCode);
+            characterImage.alt = current.condition;
+        }
         targets.currentTemp.textContent = current ? `${current.tempC.toFixed(1)} °C` : '—';
         targets.currentCondition.textContent = current ? current.condition : '—';
 
@@ -96,6 +101,19 @@
             )
             .join('');
     }
+    function getWeatherVisual(weatherCode) {
+    const visuals = {
+        sun: '/images/weather/tungtung_sun.jpeg',
+        partly_cloudy: '/images/weather/tungtung_sun.jpeg',
+        clouds: '/images/weather/tungtung_sun.jpeg',
+        rain: '/images/weather/tungtung_rain.jpeg',
+        storm: '/images/weather/tungtung_rain.jpeg',
+        snow: '/images/weather/tungtung_snow.jpeg',
+        fog: '/images/weather/tungtung_fog.jpeg'
+    };
+
+    return visuals[weatherCode] || visuals.clouds;
+}
 
     if (window.Stimulus && window.Stimulus.Application && window.Stimulus.Controller) {
         const { Application, Controller } = window.Stimulus;
