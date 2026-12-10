@@ -1,256 +1,154 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Losowanie — PirackieTokeny{% endblock %}
+{% block title %}{{ 'lottery.page_title'|trans }} — {{ 'app.title'|trans }}{% endblock %}
 
 {% block body %}
-    <section class="card">
-        <h2 style="margin-top:0;">{{ 'gamification.wheel_title'|trans }}</h2>
-        <p class="muted" id="lottery-disclaimer">
-            Tokeny stanowią wyłącznie darmową walutę wirtualną bez wartości pieniężnej i nie ma możliwości zakupu ich za prawdziwe środki.
-        </p>
+    <div
+        data-controller="lottery-wheel"
+        data-lottery-wheel-pool-url-value="{{ path('api_lottery_pool') }}"
+        data-lottery-wheel-spin-url-value="{{ path('api_lottery_spin') }}"
+        data-lottery-wheel-activate-url-value="{{ path('api_inventory_activate', {id: 999999}) }}"
+        data-lottery-wheel-inventory-csrf-value="{{ inventoryCsrfToken }}"
+        data-lottery-wheel-tokens-label-value="{{ 'gamification.tokens_label'|trans }}"
+        data-lottery-wheel-spin-label-value="{{ 'lottery.spin_btn'|trans }}"
+        data-lottery-wheel-spinning-label-value="{{ 'lottery.spinning_btn'|trans }}"
+        data-lottery-wheel-activate-label-value="{{ 'inventory.activate_btn'|trans }}"
+        data-lottery-wheel-active-label-value="{{ 'inventory.active_badge'|trans }}"
+        data-lottery-wheel-new-label-value="{{ 'lottery.result_new'|trans }}"
+        data-lottery-wheel-duplicate-label-value="{{ 'lottery.result_duplicate'|trans }}"
+        data-lottery-wheel-qty-label-value="{{ 'inventory.quantity_label'|trans }}"
+        data-lottery-wheel-error-spin-value="{{ 'lottery.error_spin'|trans }}"
+        data-lottery-wheel-error-connection-value="{{ 'lottery.error_connection'|trans }}"
+        data-lottery-wheel-error-activate-value="{{ 'lottery.error_activate'|trans }}"
+        data-lottery-wheel-type-labels-value="{{ {
+            motyw: 'cosmetics.type.motyw'|trans,
+            postac: 'cosmetics.type.postac'|trans
+        }|json_encode }}"
+        data-lottery-wheel-rarity-labels-value="{{ {
+            pospolity: 'cosmetics.rarity.pospolity'|trans,
+            rzadki: 'cosmetics.rarity.rzadki'|trans,
+            epicki: 'cosmetics.rarity.epicki'|trans,
+            legendarny: 'cosmetics.rarity.legendarny'|trans
+        }|json_encode }}"
+    >
+        <section class="card">
+            <h2 style="margin-top:0;">{{ 'gamification.wheel_title'|trans }}</h2>
+            <p class="muted" id="lottery-disclaimer">{{ 'gamification.virtual_currency_notice'|trans }}</p>
 
-        <div class="lottery-bar">
-            <span>Twoje saldo: <strong id="lottery-balance">{{ app.user.tokenBalance }}</strong> tokenów</span>
-            <span>Koszt losowania: <strong id="lottery-cost">100</strong> tokenów</span>
-            <button type="button" id="spin-btn" class="btn btn-primary" disabled>Losuj przedmiot</button>
-        </div>
+            <div class="lottery-bar">
+                <span>{{ 'lottery.balance_label'|trans }}: <strong id="lottery-balance" data-lottery-wheel-target="balance">{{ app.user.tokenBalance }}</strong> {{ 'lottery.tokens_suffix'|trans }}</span>
+                <span>{{ 'lottery.cost_label'|trans }}: <strong id="lottery-cost" data-lottery-wheel-target="cost">100</strong> {{ 'lottery.tokens_suffix'|trans }}</span>
+                <button
+                    type="button"
+                    id="spin-btn"
+                    class="btn btn-primary"
+                    data-lottery-wheel-target="spinBtn"
+                    data-action="click->lottery-wheel#spin"
+                    disabled
+                >
+                    {{ 'lottery.spin_btn'|trans }}
+                </button>
+            </div>
 
-        <div id="lottery-feedback" class="alert" hidden></div>
-    </section>
+            <div id="lottery-feedback" class="alert" role="status" data-lottery-wheel-target="feedback" hidden></div>
 
-    <section class="card">
-        <h3 style="margin-top:0;">Pula przedmiotów kosmetycznych</h3>
-        <div class="table-wrap">
-            <table class="intervals-table">
-                <thead>
-                    <tr>
-                        <th>Nazwa</th>
-                        <th>Typ</th>
-                        <th>Rzadkość</th>
-                        <th>Szansa</th>
-                    </tr>
-                </thead>
-                <tbody id="lottery-pool-body">
-                    <tr><td colspan="4" class="muted">Ładowanie puli nagród...</td></tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
+            <div class="lottery-stage">
+                <div class="wheel-wrap">
+                    <div class="wheel-pointer" data-lottery-wheel-target="pointer" aria-hidden="true"></div>
+                    <div class="wheel-rotator" data-lottery-wheel-target="wheel">
+                        <svg class="wheel-svg" viewBox="0 0 320 320" data-lottery-wheel-target="svg" role="img" aria-label="{{ 'gamification.wheel_title'|trans }}"></svg>
+                    </div>
+                    <div class="wheel-hub" aria-hidden="true">PT</div>
+                </div>
 
-    <section class="card">
-        <div class="city-header" style="margin-bottom:0.75rem;">
-            <h3 style="margin:0;">Twój ekwipunek</h3>
-            <a href="{{ path('app_inventory_page') }}" class="btn">{{ 'inventory.manage_inventory'|trans }}</a>
-        </div>
-        <div id="inventory-list" class="daily-grid">
-            {% if inventory is empty %}
-                <p class="muted" id="inventory-empty">Nie masz jeszcze żadnych przedmiotów. Wylosuj pierwszy powyżej!</p>
-            {% else %}
-                {% for entry in inventory %}
-                    {% set item = entry.cosmeticItem %}
-                    <article
-                        class="daily-tile {{ entry.isActive ? 'is-active' : '' }}"
-                        data-item-id="{{ item.id }}"
-                        data-item-type="{{ item.type }}"
-                    >
-                        <div class="daily-date">{{ item.name }}</div>
-                        <div class="muted">{{ ('cosmetics.type.' ~ item.type)|trans }} • {{ ('cosmetics.rarity.' ~ item.rarity)|trans }}</div>
-                        <div style="margin-top:0.35rem;font-weight:700;">Ilość: <span class="inv-qty">{{ entry.quantity }}</span></div>
-                        <div style="margin-top:0.6rem;display:flex;align-items:center;justify-content:space-between;gap:0.4rem;">
-                            <span class="active-pill" data-active-badge {% if not entry.isActive %}hidden{% endif %}>{{ 'inventory.active_badge'|trans }}</span>
-                            <button
-                                type="button"
-                                class="btn {{ entry.isActive ? '' : 'btn-primary' }} js-quick-activate"
-                                data-item-id="{{ item.id }}"
-                                data-item-type="{{ item.type }}"
-                                {% if entry.isActive %}disabled{% endif %}
-                            >
-                                {{ entry.isActive ? 'inventory.active_badge'|trans : 'inventory.activate_btn'|trans }}
-                            </button>
+                <div class="lottery-result-card" data-lottery-wheel-target="resultCard">
+                    <h3 style="margin:0;">{{ 'lottery.result_heading'|trans }}</h3>
+                    <p class="muted" data-lottery-wheel-target="resultPlaceholder">{{ 'lottery.result_placeholder'|trans }}</p>
+                    <div class="lottery-result-body" data-lottery-wheel-target="resultBody" hidden>
+                        <div class="lottery-result-media" data-lottery-wheel-target="resultMedia"></div>
+                        <div class="lottery-result-info">
+                            <h4 class="lottery-result-name" data-lottery-wheel-target="resultName"></h4>
+                            <div class="inventory-badges">
+                                <span class="rarity-badge" data-lottery-wheel-target="resultRarity"></span>
+                                <span class="muted" data-lottery-wheel-target="resultType"></span>
+                                <span class="active-pill" data-lottery-wheel-target="resultStatus"></span>
+                            </div>
+                            <div class="muted" data-lottery-wheel-target="resultQty"></div>
+                            <div>
+                                <button
+                                    type="button"
+                                    class="btn btn-primary"
+                                    data-lottery-wheel-target="resultEquipBtn"
+                                    data-action="click->lottery-wheel#activateWonItem"
+                                >
+                                    {{ 'lottery.result_equip_btn'|trans }}
+                                </button>
+                            </div>
                         </div>
-                    </article>
-                {% endfor %}
-            {% endif %}
-        </div>
-    </section>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h3 style="margin-top:0;">{{ 'lottery.pool_heading'|trans }}</h3>
+            <div class="table-wrap">
+                <table class="intervals-table">
+                    <thead>
+                        <tr>
+                            <th>{{ 'lottery.col_name'|trans }}</th>
+                            <th>{{ 'lottery.col_type'|trans }}</th>
+                            <th>{{ 'lottery.col_rarity'|trans }}</th>
+                            <th>{{ 'lottery.col_chance'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lottery-pool-body" data-lottery-wheel-target="poolBody">
+                        <tr><td colspan="4" class="muted">{{ 'lottery.pool_loading'|trans }}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="city-header" style="margin-bottom:0.75rem;">
+                <h3 style="margin:0;">{{ 'lottery.inventory_heading'|trans }}</h3>
+                <a href="{{ path('app_inventory_page') }}" class="btn">{{ 'inventory.manage_inventory'|trans }}</a>
+            </div>
+            <div id="inventory-list" class="daily-grid" data-lottery-wheel-target="invList">
+                {% if inventory is empty %}
+                    <p class="muted" id="inventory-empty">{{ 'lottery.inventory_empty'|trans }}</p>
+                {% else %}
+                    {% for entry in inventory %}
+                        {% set item = entry.cosmeticItem %}
+                        <article
+                            class="daily-tile {{ entry.isActive ? 'is-active' : '' }}"
+                            data-item-id="{{ item.id }}"
+                            data-item-type="{{ item.type }}"
+                        >
+                            <div class="daily-date">{{ item.name }}</div>
+                            <div class="muted">{{ ('cosmetics.type.' ~ item.type)|trans }} • {{ ('cosmetics.rarity.' ~ item.rarity)|trans }}</div>
+                            <div style="margin-top:0.35rem;font-weight:700;">{{ 'inventory.quantity_label'|trans }}: <span class="inv-qty">{{ entry.quantity }}</span></div>
+                            <div style="margin-top:0.6rem;display:flex;align-items:center;justify-content:space-between;gap:0.4rem;">
+                                <span class="active-pill" data-active-badge {% if not entry.isActive %}hidden{% endif %}>{{ 'inventory.active_badge'|trans }}</span>
+                                <button
+                                    type="button"
+                                    class="btn {{ entry.isActive ? '' : 'btn-primary' }} js-quick-activate"
+                                    data-item-id="{{ item.id }}"
+                                    data-item-type="{{ item.type }}"
+                                    {% if entry.isActive %}disabled{% endif %}
+                                >
+                                    {{ entry.isActive ? 'inventory.active_badge'|trans : 'inventory.activate_btn'|trans }}
+                                </button>
+                            </div>
+                        </article>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </section>
+    </div>
 {% endblock %}
 
 {% block javascripts %}
-<script>
-(() => {
-    const spinBtn = document.getElementById('spin-btn');
-    const feedback = document.getElementById('lottery-feedback');
-    const balanceEl = document.getElementById('lottery-balance');
-    const topbarEl = document.getElementById('topbar-tokens');
-    const costEl = document.getElementById('lottery-cost');
-    const poolBody = document.getElementById('lottery-pool-body');
-    const invList = document.getElementById('inventory-list');
-
-    let csrfToken = '';
-    const inventoryCsrfToken = '{{ inventoryCsrfToken|e('js') }}';
-    const activateUrlTemplate = '{{ path('api_inventory_activate', {id: 999999}) }}';
-    const labelActivate = '{{ 'inventory.activate_btn'|trans|e('js') }}';
-    const labelActive = '{{ 'inventory.active_badge'|trans|e('js') }}';
-
-    function esc(v) {
-        return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
-
-    function applyThemeCss(cssPath) {
-        const existing = document.getElementById('active-theme-stylesheet');
-        if (!cssPath) {
-            if (existing) existing.remove();
-            return;
-        }
-        const href = cssPath.startsWith('/') ? cssPath : `/${cssPath}`;
-        if (existing) {
-            existing.setAttribute('href', href);
-            return;
-        }
-        const link = document.createElement('link');
-        link.id = 'active-theme-stylesheet';
-        link.rel = 'stylesheet';
-        link.href = href;
-        document.head.appendChild(link);
-    }
-
-    function syncInventoryTileStates(type, activeId) {
-        invList.querySelectorAll(`[data-item-type="${type}"]`).forEach((tile) => {
-            const isActive = activeId !== null && Number(tile.dataset.itemId) === Number(activeId);
-            tile.classList.toggle('is-active', isActive);
-            const badge = tile.querySelector('[data-active-badge]');
-            if (badge) badge.hidden = !isActive;
-            const btn = tile.querySelector('.js-quick-activate');
-            if (btn) {
-                btn.disabled = isActive;
-                btn.textContent = isActive ? labelActive : labelActivate;
-                btn.classList.toggle('btn-primary', !isActive);
-            }
-        });
-    }
-
-    async function quickActivate(itemId, btn) {
-        btn.disabled = true;
-        try {
-            const url = activateUrlTemplate.replace('999999', String(itemId));
-            const res = await fetch(url, {
-                method: 'POST',
-                headers: {
-                    Accept: 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'X-CSRF-TOKEN': inventoryCsrfToken
-                }
-            });
-            const data = await res.json();
-            if (!res.ok) {
-                feedback.className = 'alert alert-error';
-                feedback.textContent = data.error || 'Nie udało się aktywować przedmiotu.';
-                feedback.hidden = false;
-                btn.disabled = false;
-                return;
-            }
-            applyThemeCss(data.active_theme_css_path || null);
-            const activeThemeId = data.active_theme ? data.active_theme.id : null;
-            const activeCharId = data.active_character && !data.active_character.is_default ? data.active_character.id : null;
-            syncInventoryTileStates('motyw', activeThemeId);
-            syncInventoryTileStates('postac', activeCharId);
-            feedback.className = 'alert alert-success';
-            feedback.textContent = data.message || `Aktywowano: ${data.activated_item.name}`;
-            feedback.hidden = false;
-        } catch (err) {
-            feedback.className = 'alert alert-error';
-            feedback.textContent = 'Błąd połączenia z serwerem.';
-            feedback.hidden = false;
-            btn.disabled = false;
-        }
-    }
-
-    invList.addEventListener('click', (event) => {
-        const btn = event.target.closest('.js-quick-activate');
-        if (!btn) return;
-        quickActivate(btn.dataset.itemId, btn);
-    });
-
-    async function loadPool() {
-        const res = await fetch('{{ path('api_lottery_pool') }}', { headers: { Accept: 'application/json' } });
-        const data = await res.json();
-        csrfToken = data.csrf_token || '';
-        costEl.textContent = data.spin_cost;
-        balanceEl.textContent = data.token_balance;
-
-        poolBody.innerHTML = (data.pool || [])
-            .map((item) => `
-                <tr>
-                    <td><strong>${esc(item.name)}</strong></td>
-                    <td>${esc(item.type)}</td>
-                    <td>${esc(item.rarity)}</td>
-                    <td>${Number(item.probability_percent).toFixed(2)}%</td>
-                </tr>`)
-            .join('');
-
-        spinBtn.disabled = false;
-    }
-
-    spinBtn.addEventListener('click', async () => {
-        spinBtn.disabled = true;
-        feedback.hidden = true;
-
-        try {
-            const res = await fetch('{{ path('api_lottery_spin') }}', {
-                method: 'POST',
-                headers: {
-                    Accept: 'application/json',
-                    'X-CSRF-TOKEN': csrfToken
-                }
-            });
-            const data = await res.json();
-
-            if (!res.ok) {
-                feedback.className = 'alert alert-error';
-                feedback.textContent = data.error || 'Nie udało się wykonać losowania.';
-                feedback.hidden = false;
-                return;
-            }
-
-            balanceEl.textContent = data.token_balance;
-            if (topbarEl) topbarEl.textContent = `Tokeny: ${data.token_balance}`;
-
-            const dupInfo = data.is_duplicate ? ` (duplikat — masz już ${data.quantity} szt.)` : ' (nowy przedmiot!)';
-            feedback.className = 'alert alert-success';
-            feedback.textContent = `Wylosowano: ${data.item.name} [${data.item.rarity}]${dupInfo}`;
-            feedback.hidden = false;
-
-            const emptyEl = document.getElementById('inventory-empty');
-            if (emptyEl) emptyEl.remove();
-
-            const existing = invList.querySelector(`[data-item-id="${data.item.id}"]`);
-            if (existing) {
-                existing.querySelector('.inv-qty').textContent = data.quantity;
-            } else {
-                const tile = document.createElement('article');
-                tile.className = 'daily-tile';
-                tile.dataset.itemId = data.item.id;
-                tile.dataset.itemType = data.item.type;
-                tile.innerHTML = `
-                    <div class="daily-date">${esc(data.item.name)}</div>
-                    <div class="muted">${esc(data.item.type)} • ${esc(data.item.rarity)}</div>
-                    <div style="margin-top:0.35rem;font-weight:700;">Ilość: <span class="inv-qty">${data.quantity}</span></div>
-                    <div style="margin-top:0.6rem;display:flex;align-items:center;justify-content:space-between;gap:0.4rem;">
-                        <span class="active-pill" data-active-badge hidden>${esc(labelActive)}</span>
-                        <button type="button" class="btn btn-primary js-quick-activate" data-item-id="${esc(data.item.id)}" data-item-type="${esc(data.item.type)}">${esc(labelActivate)}</button>
-                    </div>`;
-                invList.prepend(tile);
-            }
-        } catch (err) {
-            feedback.className = 'alert alert-error';
-            feedback.textContent = 'Błąd połączenia z serwerem.';
-            feedback.hidden = false;
-        } finally {
-            spinBtn.disabled = false;
-        }
-    });
-
-    loadPool();
-})();
-</script>
+    <script src="https://unpkg.com/@hotwired/stimulus@3.2.2/dist/stimulus.umd.js"></script>
+    <script src="{{ asset('js/lottery.js') }}"></script>
 {% endblock %}

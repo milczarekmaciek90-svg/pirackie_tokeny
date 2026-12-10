@@ -745,3 +745,237 @@ main.container {
 .inventory-actions form {
     margin: 0;
 }
+
+.lottery-stage {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    align-items: center;
+    margin-top: 1rem;
+}
+
+@media (min-width: 720px) {
+    .lottery-stage {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+}
+
+.wheel-wrap {
+    position: relative;
+    width: min(320px, 82vw);
+    aspect-ratio: 1;
+    margin: 0 auto;
+    padding-top: 10px;
+}
+
+.wheel-pointer {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 13px solid transparent;
+    border-right: 13px solid transparent;
+    border-top: 24px solid var(--primary);
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.28));
+    z-index: 3;
+    transition: transform 0.15s ease;
+}
+
+.wheel-pointer.is-spinning {
+    animation: wheelPointerTick 0.22s ease-in-out infinite alternate;
+}
+
+.wheel-pointer.is-winner {
+    transform: translateX(-50%) scale(1.14);
+}
+
+.wheel-rotator {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 4px solid var(--border);
+    background: var(--surface-alt);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+    will-change: transform;
+}
+
+.wheel-rotator.is-animating {
+    transition: transform 4.2s cubic-bezier(0.15, 0.85, 0.2, 1);
+}
+
+.wheel-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.wheel-slice {
+    stroke: rgba(255, 255, 255, 0.72);
+    stroke-width: 1.5;
+    transition: filter 0.25s ease, stroke-width 0.25s ease;
+}
+
+.wheel-slice.is-winner {
+    filter: brightness(1.18);
+    stroke: #ffffff;
+    stroke-width: 3;
+}
+
+.wheel-label {
+    font-size: 10px;
+    font-weight: 700;
+    fill: #ffffff;
+    paint-order: stroke;
+    stroke: rgba(15, 23, 42, 0.7);
+    stroke-width: 2.5px;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+
+.wheel-hub {
+    position: absolute;
+    top: calc(50% + 5px);
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 3px solid var(--border);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--primary);
+    z-index: 2;
+    pointer-events: none;
+}
+
+.lottery-result-card {
+    background: var(--surface-alt);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.lottery-result-card--pospolity {
+    border-color: var(--border);
+}
+
+.lottery-result-card--rzadki {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(29, 95, 214, 0.16);
+}
+
+.lottery-result-card--epicki {
+    border-color: #9333ea;
+    box-shadow: 0 0 18px rgba(147, 51, 234, 0.22);
+}
+
+.lottery-result-card--legendarny {
+    border-color: #d97706;
+    box-shadow: 0 0 22px rgba(217, 119, 6, 0.3);
+}
+
+.lottery-result-card.is-revealed {
+    animation: lotteryResultReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lottery-result-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+}
+
+.lottery-result-media {
+    width: 112px;
+    height: 150px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.lottery-result-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.lottery-result-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    min-width: 0;
+    flex: 1;
+}
+
+.lottery-result-name {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+.daily-tile.is-just-won {
+    animation: lotteryTilePulse 1.4s ease;
+    border-color: var(--primary);
+}
+
+@keyframes wheelPointerTick {
+    from {
+        transform: translateX(-50%) rotate(-8deg);
+    }
+    to {
+        transform: translateX(-50%) rotate(8deg);
+    }
+}
+
+@keyframes lotteryResultReveal {
+    from {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes lotteryTilePulse {
+    0% {
+        box-shadow: 0 0 0 0 var(--primary);
+    }
+    50% {
+        box-shadow: 0 0 0 4px rgba(29, 95, 214, 0.28);
+    }
+    100% {
+        box-shadow: 0 0 0 0 transparent;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wheel-rotator.is-animating {
+        transition-duration: 0.01ms;
+    }
+    .wheel-pointer.is-spinning,
+    .lottery-result-card.is-revealed,
+    .daily-tile.is-just-won {
+        animation: none;
+    }
+}
