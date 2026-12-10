@@ -32,3 +32,9 @@ Opcjonalne wygenerowanie nowych danych pogodowych przed importem:
 ```bash
 php bin/console app:weather:generate
 ```
+
+Utworzenie konta administratora (dostęp do `/admin`):
+
+```bash
+php bin/console app:user:create-admin admin@example.com haslo123
+```
