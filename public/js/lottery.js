@@ -90,10 +90,6 @@
     }
 
     function waitForSpinEnd(wheelEl, timeoutMs) {
-        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reduced) {
-            return Promise.resolve();
-        }
         return new Promise((resolve) => {
             let done = false;
             const finish = () => {
