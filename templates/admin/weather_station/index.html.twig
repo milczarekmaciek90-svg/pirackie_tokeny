@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Stacje pomiarowe — {{ 'nav.admin'|trans }}{% endblock %}
+
+{% block body %}
+    {% include 'admin/_nav.html.twig' %}
+
+    <section class="card">
+        <div class="city-header">
+            <h2>Stacje pomiarowe</h2>
+            <a href="{{ path('admin_station_new') }}" class="btn btn-primary">Dodaj stację</a>
+        </div>
+
+        {% if stations is empty %}
+            <p class="muted">Brak stacji pomiarowych w bazie.</p>
+        {% else %}
+            <div class="table-wrap">
+                <table class="intervals-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Kod</th>
+                            <th>Nazwa</th>
+                            <th>Miejscowość</th>
+                            <th>Aktywna</th>
+                            <th>Akcje</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for station in stations %}
+                            <tr>
+                                <td>{{ station.id }}</td>
+                                <td>{{ station.code }}</td>
+                                <td>{{ station.name }}</td>
+                                <td>{{ station.city.name }} ({{ station.city.country }})</td>
+                                <td>{{ station.active ? 'Tak' : 'Nie' }}</td>
+                                <td class="admin-actions">
+                                    <a href="{{ path('admin_station_show', { id: station.id }) }}" class="btn">Podgląd</a>
+                                    <a href="{{ path('admin_station_edit', { id: station.id }) }}" class="btn">Edytuj</a>
+                                    {% include 'admin/weather_station/_delete_form.html.twig' %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

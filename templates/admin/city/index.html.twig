@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Miejscowości — {{ 'nav.admin'|trans }}{% endblock %}
+
+{% block body %}
+    {% include 'admin/_nav.html.twig' %}
+
+    <section class="card">
+        <div class="city-header">
+            <h2>Miejscowości</h2>
+            <a href="{{ path('admin_city_new') }}" class="btn btn-primary">Dodaj miejscowość</a>
+        </div>
+
+        {% if cities is empty %}
+            <p class="muted">Brak miejscowości w bazie.</p>
+        {% else %}
+            <div class="table-wrap">
+                <table class="intervals-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nazwa</th>
+                            <th>Kraj</th>
+                            <th>Szerokość</th>
+                            <th>Długość</th>
+                            <th>Akcje</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for city in cities %}
+                            <tr>
+                                <td>{{ city.id }}</td>
+                                <td>{{ city.name }}</td>
+                                <td>{{ city.country }}</td>
+                                <td>{{ city.latitude }}</td>
+                                <td>{{ city.longitude }}</td>
+                                <td class="admin-actions">
+                                    <a href="{{ path('admin_city_show', { id: city.id }) }}" class="btn">Podgląd</a>
+                                    <a href="{{ path('admin_city_edit', { id: city.id }) }}" class="btn">Edytuj</a>
+                                    {% include 'admin/city/_delete_form.html.twig' %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Prognozy — {{ 'nav.admin'|trans }}{% endblock %}
+
+{% block body %}
+    {% include 'admin/_nav.html.twig' %}
+
+    <section class="card">
+        <div class="city-header">
+            <h2>Prognozy</h2>
+            <a href="{{ path('admin_forecast_new') }}" class="btn btn-primary">Dodaj prognozę</a>
+        </div>
+
+        <form method="get" action="{{ path('admin_forecast_index') }}" class="search-row" style="margin-bottom:1rem;">
+            <select name="station" class="search-input" onchange="this.form.submit()">
+                <option value="">Wszystkie stacje (ostatnie 100)</option>
+                {% for station in stations %}
+                    <option value="{{ station.id }}" {{ selectedStationId == station.id ? 'selected' : '' }}>
+                        {{ station.city.name }} — {{ station.name }} ({{ station.code }})
+                    </option>
+                {% endfor %}
+            </select>
+            {% if selectedStationId %}
+                <a href="{{ path('admin_forecast_index') }}" class="btn">Wyczyść</a>
+            {% endif %}
+        </form>
+
+        {% if forecasts is empty %}
+            <p class="muted">Brak prognoz w bazie.</p>
+        {% else %}
+            <div class="table-wrap">
+                <table class="intervals-table">
+                    <thead>
+                        <tr>
+                            <th>Czas</th>
+                            <th>Miasto / Stacja</th>
+                            <th>Temp.</th>
+                            <th>Wiatr</th>
+                            <th>Wilg.</th>
+                            <th>Ciśn.</th>
+                            <th>Stan</th>
+                            <th>Akcje</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for forecast in forecasts %}
+                            <tr>
+                                <td>{{ forecast.forecastTime|date('Y-m-d H:i') }}</td>
+                                <td>{{ forecast.weatherStation.city.name }} ({{ forecast.weatherStation.code }})</td>
+                                <td>{{ forecast.temperature }} °C</td>
+                                <td>{{ forecast.windSpeed }} km/h</td>
+                                <td>{{ forecast.humidity }}%</td>
+                                <td>{{ forecast.pressure }} hPa</td>
+                                <td>{{ forecast.weatherState }}</td>
+                                <td class="admin-actions">
+                                    <a href="{{ path('admin_forecast_show', { id: forecast.id }) }}" class="btn">Podgląd</a>
+                                    <a href="{{ path('admin_forecast_edit', { id: forecast.id }) }}" class="btn">Edytuj</a>
+                                    {% include 'admin/forecast/_delete_form.html.twig' %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

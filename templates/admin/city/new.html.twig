@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nowa miejscowość — {{ 'nav.admin'|trans }}{% endblock %}
+
+{% block body %}
+    <section class="card auth-card">
+        <h2>Nowa miejscowość</h2>
+        {% include 'admin/city/_form.html.twig' with { button_label: 'Dodaj' } %}
+    </section>
+{% endblock %}

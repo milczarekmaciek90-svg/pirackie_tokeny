@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edycja: {{ city.name }} — {{ 'nav.admin'|trans }}{% endblock %}
+
+{% block body %}
+    <section class="card auth-card">
+        <h2>Edytuj miejscowość</h2>
+        {% include 'admin/city/_form.html.twig' with { button_label: 'Zapisz zmiany' } %}
+    </section>
+{% endblock %}

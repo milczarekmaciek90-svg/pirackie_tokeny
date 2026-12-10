@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ city.name }} — {{ 'nav.admin'|trans }}{% endblock %}
+
+{% block body %}
+    <section class="card">
+        <div class="city-header">
+            <h2>{{ city.name }} ({{ city.country }})</h2>
+            <div class="admin-actions">
+                <a href="{{ path('admin_city_edit', { id: city.id }) }}" class="btn btn-primary">Edytuj</a>
+                {% include 'admin/city/_delete_form.html.twig' %}
+                <a href="{{ path('admin_city_index') }}" class="btn">Powrót</a>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table class="intervals-table">
+                <tbody>
+                    <tr>
+                        <th>ID</th>
+                        <td>{{ city.id }}</td>
+                    </tr>
+                    <tr>
+                        <th>Nazwa</th>
+                        <td>{{ city.name }}</td>
+                    </tr>
+                    <tr>
+                        <th>Kraj</th>
+                        <td>{{ city.country }}</td>
+                    </tr>
+                    <tr>
+                        <th>Szerokość geograficzna</th>
+                        <td>{{ city.latitude }}</td>
+                    </tr>
+                    <tr>
+                        <th>Długość geograficzna</th>
+                        <td>{{ city.longitude }}</td>
+                    </tr>
+                    <tr>
+                        <th>Stacje pomiarowe</th>
+                        <td>{{ city.weatherStations|length }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

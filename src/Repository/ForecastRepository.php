@@ -42,4 +42,24 @@ class ForecastRepository extends ServiceEntityRepository
             'forecastTime' => $time,
         ]);
     }
+
+    /** @return list<Forecast> */
+    public function findForAdmin(?int $stationId = null, int $limit = 100): array
+    {
+        $qb = $this->createQueryBuilder('f')
+            ->innerJoin('f.weatherStation', 's')
+            ->addSelect('s')
+            ->innerJoin('s.city', 'c')
+            ->addSelect('c')
+            ->orderBy('f.forecastTime', 'DESC');
+
+        if ($stationId !== null) {
+            $qb->andWhere('s.id = :stationId')
+                ->setParameter('stationId', $stationId);
+        } else {
+            $qb->setMaxResults($limit);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
 }
