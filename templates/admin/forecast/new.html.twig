@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nowa prognoza — {{ 'nav.admin'|trans }}{% endblock %}
+
+{% block body %}
+    <section class="card auth-card">
+        <h2>Nowa prognoza</h2>
+        {% include 'admin/forecast/_form.html.twig' with { button_label: 'Dodaj' } %}
+    </section>
+{% endblock %}

@@ -1,0 +1,52 @@
+{{ form_start(form) }}
+    {% if form.vars.errors|length > 0 %}
+        <div class="alert alert-error">{{ form_errors(form) }}</div>
+    {% endif %}
+
+    <div class="form-group">
+        {{ form_label(form.weatherStation) }}
+        {{ form_widget(form.weatherStation, { attr: { class: 'search-input full-width' } }) }}
+        <div class="form-errors">{{ form_errors(form.weatherStation) }}</div>
+    </div>
+
+    <div class="form-group">
+        {{ form_label(form.forecastTime) }}
+        {{ form_widget(form.forecastTime, { attr: { class: 'search-input full-width' } }) }}
+        <div class="form-errors">{{ form_errors(form.forecastTime) }}</div>
+    </div>
+
+    <div class="form-group">
+        {{ form_label(form.temperature) }}
+        {{ form_widget(form.temperature, { attr: { class: 'search-input full-width' } }) }}
+        <div class="form-errors">{{ form_errors(form.temperature) }}</div>
+    </div>
+
+    <div class="form-group">
+        {{ form_label(form.windSpeed) }}
+        {{ form_widget(form.windSpeed, { attr: { class: 'search-input full-width' } }) }}
+        <div class="form-errors">{{ form_errors(form.windSpeed) }}</div>
+    </div>
+
+    <div class="form-group">
+        {{ form_label(form.humidity) }}
+        {{ form_widget(form.humidity, { attr: { class: 'search-input full-width' } }) }}
+        <div class="form-errors">{{ form_errors(form.humidity) }}</div>
+    </div>
+
+    <div class="form-group">
+        {{ form_label(form.pressure) }}
+        {{ form_widget(form.pressure, { attr: { class: 'search-input full-width' } }) }}
+        <div class="form-errors">{{ form_errors(form.pressure) }}</div>
+    </div>
+
+    <div class="form-group">
+        {{ form_label(form.weatherState) }}
+        {{ form_widget(form.weatherState, { attr: { class: 'search-input full-width' } }) }}
+        <div class="form-errors">{{ form_errors(form.weatherState) }}</div>
+    </div>
+
+    <div class="admin-actions">
+        <button type="submit" class="btn btn-primary">{{ button_label|default('Zapisz') }}</button>
+        <a href="{{ path('admin_forecast_index') }}" class="btn">Anuluj</a>
+    </div>
+{{ form_end(form) }}

@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Prognoza #{{ forecast.id }} — {{ 'nav.admin'|trans }}{% endblock %}
+
+{% block body %}
+    <section class="card">
+        <div class="city-header">
+            <h2>Prognoza — {{ forecast.weatherStation.city.name }} ({{ forecast.forecastTime|date('Y-m-d H:i') }})</h2>
+            <div class="admin-actions">
+                <a href="{{ path('admin_forecast_edit', { id: forecast.id }) }}" class="btn btn-primary">Edytuj</a>
+                {% include 'admin/forecast/_delete_form.html.twig' %}
+                <a href="{{ path('admin_forecast_index') }}" class="btn">Powrót</a>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table class="intervals-table">
+                <tbody>
+                    <tr>
+                        <th>ID</th>
+                        <td>{{ forecast.id }}</td>
+                    </tr>
+                    <tr>
+                        <th>Miejscowość</th>
+                        <td>{{ forecast.weatherStation.city.name }} ({{ forecast.weatherStation.city.country }})</td>
+                    </tr>
+                    <tr>
+                        <th>Stacja pomiarowa</th>
+                        <td>{{ forecast.weatherStation.name }} ({{ forecast.weatherStation.code }})</td>
+                    </tr>
+                    <tr>
+                        <th>Czas prognozy</th>
+                        <td>{{ forecast.forecastTime|date('Y-m-d H:i') }}</td>
+                    </tr>
+                    <tr>
+                        <th>Temperatura</th>
+                        <td>{{ forecast.temperature }} °C</td>
+                    </tr>
+                    <tr>
+                        <th>Prędkość wiatru</th>
+                        <td>{{ forecast.windSpeed }} km/h</td>
+                    </tr>
+                    <tr>
+                        <th>Wilgotność</th>
+                        <td>{{ forecast.humidity }}%</td>
+                    </tr>
+                    <tr>
+                        <th>Ciśnienie</th>
+                        <td>{{ forecast.pressure }} hPa</td>
+                    </tr>
+                    <tr>
+                        <th>Stan pogody</th>
+                        <td>{{ forecast.weatherState }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

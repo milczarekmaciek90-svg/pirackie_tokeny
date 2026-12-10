@@ -1,0 +1,4 @@
+<form method="post" action="{{ path('admin_forecast_delete', { id: forecast.id }) }}" onsubmit="return confirm('{{ 'confirm.delete_record'|trans|e('js') }}');" style="display:inline;">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ forecast.id) }}">
+    <button type="submit" class="btn btn-danger">Usuń</button>
+</form>
