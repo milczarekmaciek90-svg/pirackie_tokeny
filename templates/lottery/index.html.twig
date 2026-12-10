@@ -38,16 +38,36 @@
     </section>
 
     <section class="card">
-        <h3 style="margin-top:0;">Twój ekwipunek</h3>
+        <div class="city-header" style="margin-bottom:0.75rem;">
+            <h3 style="margin:0;">Twój ekwipunek</h3>
+            <a href="{{ path('app_inventory_page') }}" class="btn">{{ 'inventory.manage_inventory'|trans }}</a>
+        </div>
         <div id="inventory-list" class="daily-grid">
             {% if inventory is empty %}
                 <p class="muted" id="inventory-empty">Nie masz jeszcze żadnych przedmiotów. Wylosuj pierwszy powyżej!</p>
             {% else %}
                 {% for entry in inventory %}
-                    <article class="daily-tile" data-item-id="{{ entry.cosmeticItem.id }}">
-                        <div class="daily-date">{{ entry.cosmeticItem.name }}</div>
-                        <div class="muted">{{ entry.cosmeticItem.type }} • {{ entry.cosmeticItem.rarity }}</div>
+                    {% set item = entry.cosmeticItem %}
+                    <article
+                        class="daily-tile {{ entry.isActive ? 'is-active' : '' }}"
+                        data-item-id="{{ item.id }}"
+                        data-item-type="{{ item.type }}"
+                    >
+                        <div class="daily-date">{{ item.name }}</div>
+                        <div class="muted">{{ ('cosmetics.type.' ~ item.type)|trans }} • {{ ('cosmetics.rarity.' ~ item.rarity)|trans }}</div>
                         <div style="margin-top:0.35rem;font-weight:700;">Ilość: <span class="inv-qty">{{ entry.quantity }}</span></div>
+                        <div style="margin-top:0.6rem;display:flex;align-items:center;justify-content:space-between;gap:0.4rem;">
+                            <span class="active-pill" data-active-badge {% if not entry.isActive %}hidden{% endif %}>{{ 'inventory.active_badge'|trans }}</span>
+                            <button
+                                type="button"
+                                class="btn {{ entry.isActive ? '' : 'btn-primary' }} js-quick-activate"
+                                data-item-id="{{ item.id }}"
+                                data-item-type="{{ item.type }}"
+                                {% if entry.isActive %}disabled{% endif %}
+                            >
+                                {{ entry.isActive ? 'inventory.active_badge'|trans : 'inventory.activate_btn'|trans }}
+                            </button>
+                        </div>
                     </article>
                 {% endfor %}
             {% endif %}
@@ -67,10 +87,89 @@
     const invList = document.getElementById('inventory-list');
 
     let csrfToken = '';
+    const inventoryCsrfToken = '{{ inventoryCsrfToken|e('js') }}';
+    const activateUrlTemplate = '{{ path('api_inventory_activate', {id: 999999}) }}';
+    const labelActivate = '{{ 'inventory.activate_btn'|trans|e('js') }}';
+    const labelActive = '{{ 'inventory.active_badge'|trans|e('js') }}';
 
     function esc(v) {
         return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
+
+    function applyThemeCss(cssPath) {
+        const existing = document.getElementById('active-theme-stylesheet');
+        if (!cssPath) {
+            if (existing) existing.remove();
+            return;
+        }
+        const href = cssPath.startsWith('/') ? cssPath : `/${cssPath}`;
+        if (existing) {
+            existing.setAttribute('href', href);
+            return;
+        }
+        const link = document.createElement('link');
+        link.id = 'active-theme-stylesheet';
+        link.rel = 'stylesheet';
+        link.href = href;
+        document.head.appendChild(link);
+    }
+
+    function syncInventoryTileStates(type, activeId) {
+        invList.querySelectorAll(`[data-item-type="${type}"]`).forEach((tile) => {
+            const isActive = activeId !== null && Number(tile.dataset.itemId) === Number(activeId);
+            tile.classList.toggle('is-active', isActive);
+            const badge = tile.querySelector('[data-active-badge]');
+            if (badge) badge.hidden = !isActive;
+            const btn = tile.querySelector('.js-quick-activate');
+            if (btn) {
+                btn.disabled = isActive;
+                btn.textContent = isActive ? labelActive : labelActivate;
+                btn.classList.toggle('btn-primary', !isActive);
+            }
+        });
+    }
+
+    async function quickActivate(itemId, btn) {
+        btn.disabled = true;
+        try {
+            const url = activateUrlTemplate.replace('999999', String(itemId));
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': inventoryCsrfToken
+                }
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                feedback.className = 'alert alert-error';
+                feedback.textContent = data.error || 'Nie udało się aktywować przedmiotu.';
+                feedback.hidden = false;
+                btn.disabled = false;
+                return;
+            }
+            applyThemeCss(data.active_theme_css_path || null);
+            const activeThemeId = data.active_theme ? data.active_theme.id : null;
+            const activeCharId = data.active_character && !data.active_character.is_default ? data.active_character.id : null;
+            syncInventoryTileStates('motyw', activeThemeId);
+            syncInventoryTileStates('postac', activeCharId);
+            feedback.className = 'alert alert-success';
+            feedback.textContent = data.message || `Aktywowano: ${data.activated_item.name}`;
+            feedback.hidden = false;
+        } catch (err) {
+            feedback.className = 'alert alert-error';
+            feedback.textContent = 'Błąd połączenia z serwerem.';
+            feedback.hidden = false;
+            btn.disabled = false;
+        }
+    }
+
+    invList.addEventListener('click', (event) => {
+        const btn = event.target.closest('.js-quick-activate');
+        if (!btn) return;
+        quickActivate(btn.dataset.itemId, btn);
+    });
 
     async function loadPool() {
         const res = await fetch('{{ path('api_lottery_pool') }}', { headers: { Accept: 'application/json' } });
@@ -131,10 +230,15 @@
                 const tile = document.createElement('article');
                 tile.className = 'daily-tile';
                 tile.dataset.itemId = data.item.id;
+                tile.dataset.itemType = data.item.type;
                 tile.innerHTML = `
                     <div class="daily-date">${esc(data.item.name)}</div>
                     <div class="muted">${esc(data.item.type)} • ${esc(data.item.rarity)}</div>
-                    <div style="margin-top:0.35rem;font-weight:700;">Ilość: <span class="inv-qty">${data.quantity}</span></div>`;
+                    <div style="margin-top:0.35rem;font-weight:700;">Ilość: <span class="inv-qty">${data.quantity}</span></div>
+                    <div style="margin-top:0.6rem;display:flex;align-items:center;justify-content:space-between;gap:0.4rem;">
+                        <span class="active-pill" data-active-badge hidden>${esc(labelActive)}</span>
+                        <button type="button" class="btn btn-primary js-quick-activate" data-item-id="${esc(data.item.id)}" data-item-type="${esc(data.item.type)}">${esc(labelActivate)}</button>
+                    </div>`;
                 invList.prepend(tile);
             }
         } catch (err) {

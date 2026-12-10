@@ -1,0 +1,31 @@
+:root {
+    --bg: #1c140d;
+    --bg-image: linear-gradient(180deg, #24190f 0%, #160f09 100%);
+    --surface: #291d12;
+    --surface-alt: #352618;
+    --input-bg: #1e150d;
+    --border: #6e5225;
+    --text: #f8ecd5;
+    --muted: #ccb38a;
+    --primary: #e0a82e;
+    --primary-hover: #f2be47;
+    --primary-contrast: #1b1208;
+    --error-bg: #3d1814;
+    --error-border: #8a362c;
+    --error-text: #ffd2cc;
+    --empty-bg: #3b2a11;
+    --empty-border: #8c6623;
+    --empty-text: #fde4a1;
+    --success-bg: #18301d;
+    --success-border: #336b3e;
+    --success-text: #bcebc5;
+    --card-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(224, 168, 46, 0.08);
+}
+
+.rarity-epicki {
+    color: #e9d5ff;
+}
+
+.rarity-legendarny {
+    color: #fcd34d;
+}

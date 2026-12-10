@@ -1,0 +1,228 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'inventory.page_title'|trans }} — {{ 'app.title'|trans }}{% endblock %}
+
+{% block body %}
+    <div
+        data-controller="inventory"
+        data-inventory-csrf-value="{{ csrfToken }}"
+        data-inventory-label-activate-value="{{ 'inventory.activate_btn'|trans }}"
+        data-inventory-label-active-value="{{ 'inventory.active_badge'|trans }}"
+        data-inventory-label-deactivate-value="{{ 'inventory.deactivate_btn'|trans }}"
+        data-inventory-label-default-character-value="{{ 'inventory.default_character_name'|trans }}"
+        data-inventory-label-default-theme-value="{{ 'inventory.default_theme_name'|trans }}"
+        data-inventory-label-error-value="{{ 'inventory.error_generic'|trans }}"
+    >
+        <section class="card">
+            <div class="city-header">
+                <div>
+                    <h2 style="margin:0;">{{ 'inventory.heading'|trans }}</h2>
+                    <p class="muted">{{ 'inventory.subtitle'|trans }}</p>
+                </div>
+                <a href="{{ path('app_lottery_page') }}" class="btn btn-primary">{{ 'nav.lottery'|trans }}</a>
+            </div>
+
+            <div class="inventory-summary">
+                <div class="inventory-summary-slot" data-inventory-summary-slot="postac">
+                    <div class="inventory-summary-head">
+                        <span class="inventory-summary-label">{{ 'inventory.active_character_label'|trans }}</span>
+                        <form
+                            method="post"
+                            action="{{ path('api_inventory_deactivate', {type: 'postac'}) }}"
+                            data-action="submit->inventory#submitAction"
+                            data-inventory-reset-form="postac"
+                            {% if activeCharacter is null %}hidden{% endif %}
+                        >
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <button type="submit" class="btn">{{ 'inventory.reset_character_btn'|trans }}</button>
+                        </form>
+                    </div>
+                    <div class="inventory-summary-body">
+                        <img
+                            src="{{ activeCharacterVisuals.preview }}"
+                            alt="{{ activeCharacterVisuals.name }}"
+                            class="inventory-summary-thumb"
+                            data-inventory-target="activeCharacterImage"
+                        >
+                        <div>
+                            <strong data-inventory-target="activeCharacterName">
+                                {{ activeCharacter ? activeCharacter.name : 'inventory.default_character_name'|trans }}
+                            </strong>
+                            <div class="muted" data-inventory-target="activeCharacterMeta">
+                                {% if activeCharacter %}
+                                    {{ ('cosmetics.rarity.' ~ activeCharacter.rarity)|trans }}
+                                {% else %}
+                                    {{ 'inventory.default_fallback_note'|trans }}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="inventory-summary-slot" data-inventory-summary-slot="motyw">
+                    <div class="inventory-summary-head">
+                        <span class="inventory-summary-label">{{ 'inventory.active_theme_label'|trans }}</span>
+                        <form
+                            method="post"
+                            action="{{ path('api_inventory_deactivate', {type: 'motyw'}) }}"
+                            data-action="submit->inventory#submitAction"
+                            data-inventory-reset-form="motyw"
+                            {% if activeTheme is null %}hidden{% endif %}
+                        >
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <button type="submit" class="btn">{{ 'inventory.reset_theme_btn'|trans }}</button>
+                        </form>
+                    </div>
+                    <div class="inventory-summary-body">
+                        {% set activeThemeSlug = activeTheme ? cosmetic_theme_slug(activeTheme) : 'default' %}
+                        <div
+                            class="theme-swatch theme-swatch--compact theme-swatch--{{ activeThemeSlug }}"
+                            data-inventory-target="activeThemeSwatch"
+                            aria-hidden="true"
+                        ></div>
+                        <div>
+                            <strong data-inventory-target="activeThemeName">
+                                {{ activeTheme ? activeTheme.name : 'inventory.default_theme_name'|trans }}
+                            </strong>
+                            <div class="muted" data-inventory-target="activeThemeMeta">
+                                {% if activeTheme %}
+                                    {{ ('cosmetics.rarity.' ~ activeTheme.rarity)|trans }}
+                                {% else %}
+                                    {{ 'inventory.default_theme_note'|trans }}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div
+            class="alert"
+            role="status"
+            data-inventory-target="feedback"
+            hidden
+        ></div>
+
+        <section class="card">
+            <h3 style="margin-top:0;">{{ 'inventory.characters_heading'|trans }}</h3>
+            {% if characters is empty %}
+                <p class="muted">{{ 'inventory.no_characters'|trans }}</p>
+            {% else %}
+                <div class="inventory-grid">
+                    {% for entry in characters %}
+                        {% set item = entry.cosmeticItem %}
+                        {% set preview = cosmetic_preview_url(item) %}
+                        <article
+                            class="inventory-card {{ entry.isActive ? 'is-active' : '' }}"
+                            data-inventory-card
+                            data-item-id="{{ item.id }}"
+                            data-item-type="{{ item.type }}"
+                            data-item-name="{{ item.name }}"
+                            data-item-rarity="{{ ('cosmetics.rarity.' ~ item.rarity)|trans }}"
+                            data-item-preview="{{ preview }}"
+                            data-activate-url="{{ path('api_inventory_activate', {id: item.id}) }}"
+                            data-deactivate-url="{{ path('api_inventory_deactivate', {type: item.type}) }}"
+                        >
+                            <div class="inventory-card-media">
+                                <img src="{{ preview }}" alt="{{ item.name }}">
+                            </div>
+                            <div>
+                                <h4 class="inventory-card-title">{{ item.name }}</h4>
+                                <div class="inventory-badges" style="margin-top:0.35rem;">
+                                    <span class="rarity-badge rarity-{{ item.rarity }}">
+                                        {{ ('cosmetics.rarity.' ~ item.rarity)|trans }}
+                                    </span>
+                                    <span class="active-pill" data-active-badge {% if not entry.isActive %}hidden{% endif %}>
+                                        {{ 'inventory.active_badge'|trans }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="inventory-actions">
+                                <span class="muted">{{ 'inventory.quantity_label'|trans }}: <strong>{{ entry.quantity }}</strong></span>
+                                <form
+                                    method="post"
+                                    action="{{ entry.isActive ? path('api_inventory_deactivate', {type: item.type}) : path('api_inventory_activate', {id: item.id}) }}"
+                                    data-action="submit->inventory#submitAction"
+                                    data-inventory-item-form
+                                >
+                                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                    <button
+                                        type="submit"
+                                        class="btn {{ entry.isActive ? '' : 'btn-primary' }}"
+                                        data-inventory-toggle-btn
+                                    >
+                                        {{ entry.isActive ? 'inventory.deactivate_btn'|trans : 'inventory.activate_btn'|trans }}
+                                    </button>
+                                </form>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <h3 style="margin-top:0;">{{ 'inventory.themes_heading'|trans }}</h3>
+            {% if themes is empty %}
+                <p class="muted">{{ 'inventory.no_themes'|trans }}</p>
+            {% else %}
+                <div class="inventory-grid">
+                    {% for entry in themes %}
+                        {% set item = entry.cosmeticItem %}
+                        {% set themeSlug = cosmetic_theme_slug(item) %}
+                        <article
+                            class="inventory-card {{ entry.isActive ? 'is-active' : '' }}"
+                            data-inventory-card
+                            data-item-id="{{ item.id }}"
+                            data-item-type="{{ item.type }}"
+                            data-item-name="{{ item.name }}"
+                            data-item-rarity="{{ ('cosmetics.rarity.' ~ item.rarity)|trans }}"
+                            data-theme-slug="{{ themeSlug }}"
+                            data-activate-url="{{ path('api_inventory_activate', {id: item.id}) }}"
+                            data-deactivate-url="{{ path('api_inventory_deactivate', {type: item.type}) }}"
+                        >
+                            <div class="inventory-card-media">
+                                <div class="theme-swatch theme-swatch--{{ themeSlug }}" aria-hidden="true"></div>
+                            </div>
+                            <div>
+                                <h4 class="inventory-card-title">{{ item.name }}</h4>
+                                <div class="inventory-badges" style="margin-top:0.35rem;">
+                                    <span class="rarity-badge rarity-{{ item.rarity }}">
+                                        {{ ('cosmetics.rarity.' ~ item.rarity)|trans }}
+                                    </span>
+                                    <span class="active-pill" data-active-badge {% if not entry.isActive %}hidden{% endif %}>
+                                        {{ 'inventory.active_badge'|trans }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="inventory-actions">
+                                <span class="muted">{{ 'inventory.quantity_label'|trans }}: <strong>{{ entry.quantity }}</strong></span>
+                                <form
+                                    method="post"
+                                    action="{{ entry.isActive ? path('api_inventory_deactivate', {type: item.type}) : path('api_inventory_activate', {id: item.id}) }}"
+                                    data-action="submit->inventory#submitAction"
+                                    data-inventory-item-form
+                                >
+                                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                    <button
+                                        type="submit"
+                                        class="btn {{ entry.isActive ? '' : 'btn-primary' }}"
+                                        data-inventory-toggle-btn
+                                    >
+                                        {{ entry.isActive ? 'inventory.deactivate_btn'|trans : 'inventory.activate_btn'|trans }}
+                                    </button>
+                                </form>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    <script src="https://unpkg.com/@hotwired/stimulus@3.2.2/dist/stimulus.umd.js"></script>
+    <script src="{{ asset('js/inventory.js') }}"></script>
+{% endblock %}

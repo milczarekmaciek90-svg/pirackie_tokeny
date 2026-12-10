@@ -64,9 +64,21 @@
 
         const current = city.intervals[0] || city.daily[0];
         const characterImage = document.querySelector('#weather-character');
-        if (characterImage) {
+        const characterNameEl = document.querySelector('#weather-character-name');
+        const characterQuoteEl = document.querySelector('#weather-character-quote');
+        if (characterImage && current) {
             characterImage.src = getWeatherVisual(current.weatherCode);
-            characterImage.alt = current.condition;
+            const activeName = window.ACTIVE_CHARACTER && window.ACTIVE_CHARACTER.name
+                ? window.ACTIVE_CHARACTER.name
+                : 'Tung Tung Tung Sahur';
+            characterImage.alt = `${activeName} — ${current.condition}`;
+            if (characterNameEl) {
+                characterNameEl.textContent = activeName;
+            }
+        }
+        if (characterQuoteEl && current) {
+            const quotes = window.WEATHER_QUOTES || {};
+            characterQuoteEl.textContent = quotes[current.weatherCode] || quotes.clouds || '';
         }
         targets.currentTemp.textContent = current ? `${current.tempC.toFixed(1)} °C` : '—';
         targets.currentCondition.textContent = current ? current.condition : '—';
@@ -102,18 +114,22 @@
             .join('');
     }
     function getWeatherVisual(weatherCode) {
-    const visuals = {
-        sun: '/images/weather/tungtung_sun.jpeg',
-        partly_cloudy: '/images/weather/tungtung_sun.jpeg',
-        clouds: '/images/weather/tungtung_sun.jpeg',
-        rain: '/images/weather/tungtung_rain.jpeg',
-        storm: '/images/weather/tungtung_rain.jpeg',
-        snow: '/images/weather/tungtung_snow.jpeg',
-        fog: '/images/weather/tungtung_fog.jpeg'
-    };
+        const defaultVisuals = {
+            sun: '/assets/characters/tung_sahur_sun.jpeg',
+            partly_cloudy: '/assets/characters/tung_sahur_clouds.jpeg',
+            clouds: '/assets/characters/tung_sahur_clouds.jpeg',
+            rain: '/assets/characters/tung_sahur_rain.jpeg',
+            storm: '/assets/characters/tung_sahur_storm.jpeg',
+            snow: '/assets/characters/tung_sahur_snow.jpeg',
+            fog: '/assets/characters/tung_sahur_fog.jpeg'
+        };
 
-    return visuals[weatherCode] || visuals.clouds;
-}
+        const activeVisuals = window.ACTIVE_CHARACTER && window.ACTIVE_CHARACTER.visuals
+            ? window.ACTIVE_CHARACTER.visuals
+            : defaultVisuals;
+
+        return activeVisuals[weatherCode] || activeVisuals.clouds || defaultVisuals[weatherCode] || defaultVisuals.clouds;
+    }
 
     if (window.Stimulus && window.Stimulus.Application && window.Stimulus.Controller) {
         const { Application, Controller } = window.Stimulus;
@@ -230,7 +246,6 @@
                 );
 
                 this.forecastSectionTarget.hidden = false;
-                // Domyślnie po wyborze miasta pokazuj widok dzienny (WF-02)
                 this.forecastSectionTarget.dispatchEvent(new CustomEvent('forecast:reset'));
             }
 
@@ -301,7 +316,6 @@
         return;
     }
 
-    // Minimalny fallback offline (gdy brak dostępu do CDN Stimulus)
     document.addEventListener('DOMContentLoaded', () => {
         const root = document.querySelector('[data-controller="city-search"]');
         if (!root) return;

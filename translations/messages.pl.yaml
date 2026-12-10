@@ -54,3 +54,40 @@ error:
 confirm:
     delete_record: "Czy na pewno chcesz usunąć wybrany rekord?"
     trade_up_destroy: "Czy na pewno chcesz zniszczyć 10 pospolitych przedmiotów w zamian za 1 losowy wyższej rzadkości?"
+
+cosmetics:
+    type:
+        motyw: "Motyw CSS"
+        postac: "Postać"
+    rarity:
+        pospolity: "Pospolity"
+        rzadki: "Rzadki"
+        epicki: "Epicki"
+        legendarny: "Legendarny"
+
+inventory:
+    page_title: "Ekwipunek"
+    heading: "Twój ekwipunek kosmetyczny"
+    subtitle: "Wybierz aktywną postać pogodową oraz motyw CSS aplikacji. Zmiany zapisują się na Twoim koncie."
+    manage_inventory: "Zarządzaj ekwipunkiem"
+    active_character_label: "Aktywna postać"
+    active_theme_label: "Aktywny motyw CSS"
+    default_character_name: "Tung Tung Tung Sahur (domyślna)"
+    default_theme_name: "Domyślny motyw PirackieTokeny"
+    default_fallback_note: "Domyślna postać startowa"
+    default_theme_note: "Neutralny motyw bazowy"
+    characters_heading: "Odblokowane postacie pogodowe"
+    themes_heading: "Odblokowane motywy CSS"
+    no_characters: "Nie posiadasz jeszcze postaci w ekwipunku. Zdobądź je w Kole Fortuny!"
+    no_themes: "Nie posiadasz jeszcze motywów CSS w ekwipunku. Zdobądź je w Kole Fortuny!"
+    quantity_label: "Ilość"
+    active_badge: "Aktywny"
+    activate_btn: "Aktywuj"
+    deactivate_btn: "Dezaktywuj"
+    reset_character_btn: "Przywróć domyślną"
+    reset_theme_btn: "Przywróć domyślny"
+    activated_success: "Aktywowano: %name%"
+    deactivated_character_success: "Przywrócono domyślną postać pogodową."
+    deactivated_theme_success: "Przywrócono domyślny motyw CSS."
+    error_csrf: "Nieprawidłowy token bezpieczeństwa CSRF. Odśwież stronę i spróbuj ponownie."
+    error_generic: "Nie udało się zaktualizować ekwipunku."
