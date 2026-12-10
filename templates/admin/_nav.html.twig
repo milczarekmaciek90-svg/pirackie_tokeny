@@ -1,0 +1,4 @@
+<nav class="tabs" aria-label="Panel administratora">
+    <a href="{{ path('admin_city_index') }}" class="tab-btn {{ app.request.attributes.get('_route') starts with 'admin_city_' ? 'is-active' : '' }}">Miejscowości</a>
+    <a href="{{ path('admin_station_index') }}" class="tab-btn {{ app.request.attributes.get('_route') starts with 'admin_station_' ? 'is-active' : '' }}">Stacje pomiarowe</a>
+</nav>

@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nowa stacja — {{ 'nav.admin'|trans }}{% endblock %}
+
+{% block body %}
+    <section class="card auth-card">
+        <h2>Nowa stacja pomiarowa</h2>
+        {% include 'admin/weather_station/_form.html.twig' with { button_label: 'Dodaj' } %}
+    </section>
+{% endblock %}

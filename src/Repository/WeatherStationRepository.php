@@ -22,4 +22,16 @@ class WeatherStationRepository extends ServiceEntityRepository
     {
         return $this->findOneBy(['code' => $code]);
     }
+
+    /** @return list<WeatherStation> */
+    public function findAllWithCity(): array
+    {
+        return $this->createQueryBuilder('s')
+            ->innerJoin('s.city', 'c')
+            ->addSelect('c')
+            ->orderBy('c.name', 'ASC')
+            ->addOrderBy('s.name', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
 }

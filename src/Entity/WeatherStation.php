@@ -8,9 +8,12 @@ use App\Repository\WeatherStationRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: WeatherStationRepository::class)]
 #[ORM\Table(name: 'weather_station')]
+#[UniqueEntity(fields: ['code'], message: 'Stacja o takim kodzie już istnieje.')]
 class WeatherStation
 {
     #[ORM\Id]
@@ -20,12 +23,17 @@ class WeatherStation
 
     #[ORM\ManyToOne(inversedBy: 'weatherStations')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    #[Assert\NotNull(message: 'Wybierz miejscowość.')]
     private ?City $city = null;
 
     #[ORM\Column(length: 64, unique: true)]
+    #[Assert\NotBlank(message: 'Kod stacji jest wymagany.')]
+    #[Assert\Length(max: 64)]
     private string $code = '';
 
     #[ORM\Column(length: 150)]
+    #[Assert\NotBlank(message: 'Nazwa stacji jest wymagana.')]
+    #[Assert\Length(max: 150)]
     private string $name = '';
 
     #[ORM\Column]
@@ -64,7 +72,7 @@ class WeatherStation
 
     public function setCode(string $code): static
     {
-        $this->code = $code;
+        $this->code = trim($code);
 
         return $this;
     }
@@ -76,7 +84,7 @@ class WeatherStation
 
     public function setName(string $name): static
     {
-        $this->name = $name;
+        $this->name = trim($name);
 
         return $this;
     }

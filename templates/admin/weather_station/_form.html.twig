@@ -1,0 +1,36 @@
+{{ form_start(form) }}
+    {% if form.vars.errors|length > 0 %}
+        <div class="alert alert-error">{{ form_errors(form) }}</div>
+    {% endif %}
+
+    <div class="form-group">
+        {{ form_label(form.city) }}
+        {{ form_widget(form.city, { attr: { class: 'search-input full-width' } }) }}
+        <div class="form-errors">{{ form_errors(form.city) }}</div>
+    </div>
+
+    <div class="form-group">
+        {{ form_label(form.code) }}
+        {{ form_widget(form.code, { attr: { class: 'search-input full-width' } }) }}
+        <div class="form-errors">{{ form_errors(form.code) }}</div>
+    </div>
+
+    <div class="form-group">
+        {{ form_label(form.name) }}
+        {{ form_widget(form.name, { attr: { class: 'search-input full-width' } }) }}
+        <div class="form-errors">{{ form_errors(form.name) }}</div>
+    </div>
+
+    <div class="form-group">
+        <label style="display:flex;align-items:center;gap:0.5rem;">
+            {{ form_widget(form.active) }}
+            <span>{{ form.active.vars.label }}</span>
+        </label>
+        <div class="form-errors">{{ form_errors(form.active) }}</div>
+    </div>
+
+    <div class="admin-actions">
+        <button type="submit" class="btn btn-primary">{{ button_label|default('Zapisz') }}</button>
+        <a href="{{ path('admin_station_index') }}" class="btn">Anuluj</a>
+    </div>
+{{ form_end(form) }}
