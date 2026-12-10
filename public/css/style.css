@@ -101,6 +101,7 @@ main.container {
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--text);
+    text-decoration: none;
     cursor: pointer;
 }
 
@@ -490,4 +491,17 @@ main.container {
     .forecast-card .current-temp {
         text-align: left;
     }
+}
+
+.admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.btn-danger {
+    background: var(--error-bg);
+    border-color: var(--error-border);
+    color: var(--error-text);
 }
