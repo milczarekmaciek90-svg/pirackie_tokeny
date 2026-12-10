@@ -43,7 +43,15 @@
             data-controller="forecast-toggle"
             hidden
         >
-            <img id="weather-character" src="/images/weather/tungtung_sun.jpeg" alt="Aktualna pogoda"/>
+            <div class="character-showcase">
+                <img
+                    id="weather-character"
+                    src="{{ activeCharacter.preview }}"
+                    alt="{{ activeCharacter.name }}"
+                />
+                <div id="weather-character-name" class="character-caption">{{ activeCharacter.name }}</div>
+                <p id="weather-character-quote" class="character-quote"></p>
+            </div>
             <div class="city-header">
                 <div>
                     <h2 data-city-search-target="cityName">—</h2>
@@ -107,6 +115,8 @@
 {% block javascripts %}
     <script>
         window.WEATHER_DATA = {{ citiesJson|raw }};
+        window.ACTIVE_CHARACTER = {{ activeCharacterJson|raw }};
+        window.WEATHER_QUOTES = {{ weatherQuotesJson|raw }};
     </script>
     <script src="https://unpkg.com/@hotwired/stimulus@3.2.2/dist/stimulus.umd.js"></script>
     <script src="{{ asset('js/app.js') }}"></script>

@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}{{ 'app.title'|trans }}{% endblock %}</title>
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    {% set activeThemePath = active_theme_css_path() %}
+    {% if activeThemePath %}
+        <link id="active-theme-stylesheet" rel="stylesheet" href="{{ asset(activeThemePath|trim('/')) }}">
+    {% endif %}
 </head>
 <body>
     <header class="header">
@@ -14,6 +18,7 @@
                 <a href="{{ path('app_home') }}" class="nav-link">{{ 'nav.home'|trans }}</a>
                 {% if app.user %}
                     <a href="{{ path('app_lottery_page') }}" class="nav-link">{{ 'nav.lottery'|trans }}</a>
+                    <a href="{{ path('app_inventory_page') }}" class="nav-link">{{ 'nav.inventory'|trans }}</a>
                     {% if is_granted('ROLE_ADMIN') %}
                         <a href="{{ path('admin_dashboard') }}" class="nav-link">{{ 'nav.admin'|trans }}</a>
                     {% endif %}

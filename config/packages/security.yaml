@@ -10,7 +10,7 @@ security:
 
     firewalls:
         dev:
-            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            pattern: ^/(_(profiler|wdt)|css|images|js|assets)/
             security: false
 
         main:
@@ -35,6 +35,8 @@ security:
         - { path: ^/admin, roles: ROLE_ADMIN }
         - { path: ^/lottery, roles: ROLE_USER }
         - { path: ^/api/lottery, roles: ROLE_USER }
+        - { path: ^/inventory, roles: ROLE_USER }
+        - { path: ^/api/inventory, roles: ROLE_USER }
 
 when@test:
     security:

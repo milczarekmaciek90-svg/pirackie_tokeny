@@ -54,3 +54,40 @@ error:
 confirm:
     delete_record: "Ви впевнені, що хочете видалити вибраний запис?"
     trade_up_destroy: "Ви впевнені, що хочете знищити 10 звичайних предметів в обмін на 1 випадковий вищої рідкісності?"
+
+cosmetics:
+    type:
+        motyw: "Тема CSS"
+        postac: "Персонаж"
+    rarity:
+        pospolity: "Звичайний"
+        rzadki: "Рідкісний"
+        epicki: "Епічний"
+        legendarny: "Легендарний"
+
+inventory:
+    page_title: "Інвентар"
+    heading: "Ваш косметичний інвентар"
+    subtitle: "Оберіть активного погодного персонажа та тему CSS. Зміни зберігаються у вашому обліковому записі."
+    manage_inventory: "Керувати інвентарем"
+    active_character_label: "Активний персонаж"
+    active_theme_label: "Активна тема CSS"
+    default_character_name: "Tung Tung Tung Sahur (за замовчуванням)"
+    default_theme_name: "Базова тема PirackieTokeny"
+    default_fallback_note: "Стартовий персонаж за замовчуванням"
+    default_theme_note: "Нейтральна базова тема"
+    characters_heading: "Розблоковані погодні персонажі"
+    themes_heading: "Розблоковані теми CSS"
+    no_characters: "У вас ще немає персонажів в інвентарі. Отримайте їх у Колесі Фортуни!"
+    no_themes: "У вас ще немає тем CSS в інвентарі. Отримайте їх у Колесі Фортуни!"
+    quantity_label: "Кількість"
+    active_badge: "Активний"
+    activate_btn: "Активувати"
+    deactivate_btn: "Деактивувати"
+    reset_character_btn: "Скинути до стандартного"
+    reset_theme_btn: "Скинути до стандартної"
+    activated_success: "Активовано: %name%"
+    deactivated_character_success: "Відновлено погодного персонажа за замовчуванням."
+    deactivated_theme_success: "Відновлено стандартну тему CSS."
+    error_csrf: "Недійсний токен безпеки CSRF. Оновіть сторінку та спробуйте ще раз."
+    error_generic: "Не вдалося оновити інвентар."

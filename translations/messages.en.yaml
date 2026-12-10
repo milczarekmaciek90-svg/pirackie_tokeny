@@ -54,3 +54,40 @@ error:
 confirm:
     delete_record: "Are you sure you want to delete the selected record?"
     trade_up_destroy: "Are you sure you want to destroy 10 common items to roll 1 higher-rarity item?"
+
+cosmetics:
+    type:
+        motyw: "CSS Theme"
+        postac: "Character"
+    rarity:
+        pospolity: "Common"
+        rzadki: "Rare"
+        epicki: "Epic"
+        legendarny: "Legendary"
+
+inventory:
+    page_title: "Inventory"
+    heading: "Your Cosmetic Inventory"
+    subtitle: "Switch your active weather character and CSS theme. Changes are saved to your account."
+    manage_inventory: "Manage inventory"
+    active_character_label: "Active character"
+    active_theme_label: "Active CSS theme"
+    default_character_name: "Tung Tung Tung Sahur (default)"
+    default_theme_name: "Default PirackieTokeny Theme"
+    default_fallback_note: "Default starter character"
+    default_theme_note: "Neutral base stylesheet"
+    characters_heading: "Unlocked Weather Characters"
+    themes_heading: "Unlocked CSS Themes"
+    no_characters: "You do not own any characters yet. Unlock them in the Wheel of Fortune!"
+    no_themes: "You do not own any CSS themes yet. Unlock them in the Wheel of Fortune!"
+    quantity_label: "Quantity"
+    active_badge: "Active"
+    activate_btn: "Activate"
+    deactivate_btn: "Deactivate"
+    reset_character_btn: "Reset to default"
+    reset_theme_btn: "Reset to default"
+    activated_success: "Activated: %name%"
+    deactivated_character_success: "Restored the default weather character."
+    deactivated_theme_success: "Restored the default CSS theme."
+    error_csrf: "Invalid CSRF security token. Please refresh the page and try again."
+    error_generic: "Failed to update inventory."

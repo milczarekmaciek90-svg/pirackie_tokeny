@@ -6,8 +6,11 @@ namespace App\Controller;
 
 use App\Entity\City;
 use App\Entity\Forecast;
+use App\Entity\User;
 use App\Repository\CityRepository;
 use App\Repository\ForecastRepository;
+use App\Service\CosmeticVisualResolver;
+use App\Service\InventoryService;
 use App\Service\WeatherDataGenerator;
 use App\Service\WeatherDataImporter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -23,6 +26,8 @@ final class WeatherController extends AbstractController
         private readonly ForecastRepository $forecastRepository,
         private readonly WeatherDataGenerator $weatherDataGenerator,
         private readonly WeatherDataImporter $weatherDataImporter,
+        private readonly InventoryService $inventoryService,
+        private readonly CosmeticVisualResolver $cosmeticVisualResolver,
         private readonly TranslatorInterface $translator,
         private readonly string $projectDir,
     ) {
@@ -32,9 +37,27 @@ final class WeatherController extends AbstractController
     public function index(): Response
     {
         $cities = $this->loadNormalizedCities();
+        $user = $this->getUser();
+        $activeCharacterItem = $user instanceof User
+            ? $this->inventoryService->getActiveCosmetics($user)['character']
+            : null;
+        $activeCharacter = $this->cosmeticVisualResolver->resolveCharacterVisuals($activeCharacterItem);
+
+        $weatherQuotes = [
+            'sun' => $this->translator->trans('characters.brainrot.sun'),
+            'clouds' => $this->translator->trans('characters.brainrot.clouds'),
+            'partly_cloudy' => $this->translator->trans('characters.brainrot.clouds'),
+            'rain' => $this->translator->trans('characters.brainrot.rain'),
+            'snow' => $this->translator->trans('characters.brainrot.snow'),
+            'storm' => $this->translator->trans('characters.brainrot.storm'),
+            'fog' => $this->translator->trans('characters.brainrot.fog'),
+        ];
 
         return $this->render('weather/index.html.twig', [
             'citiesJson' => json_encode($cities, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+            'activeCharacter' => $activeCharacter,
+            'activeCharacterJson' => json_encode($activeCharacter, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+            'weatherQuotesJson' => json_encode($weatherQuotes, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
         ]);
     }
 
@@ -46,14 +69,10 @@ final class WeatherController extends AbstractController
         ]);
     }
 
-    /**
-     * @return list<array<string, mixed>>
-     */
     private function loadNormalizedCities(): array
     {
         $dbCities = $this->cityRepository->findBy([], ['name' => 'ASC']);
 
-        // Jeśli baza jest pusta po migracji, załaduj dane z JSON
         if ($dbCities === []) {
             $this->bootstrapDatabaseFromJson();
             $dbCities = $this->cityRepository->findBy([], ['name' => 'ASC']);
@@ -99,10 +118,6 @@ final class WeatherController extends AbstractController
         $this->weatherDataImporter->import($dataset);
     }
 
-    /**
-     * @param list<Forecast> $forecasts
-     * @return array<string, mixed>
-     */
     private function formatCityFromEntities(City $city, array $forecasts): array
     {
         $intervals = [];
@@ -180,7 +195,6 @@ final class WeatherController extends AbstractController
         return $translated !== $key ? $translated : $code;
     }
 
-    /** @param list<string> $codes */
     private function pickDominantCode(array $codes): string
     {
         foreach (['storm', 'snow', 'rain'] as $priority) {
