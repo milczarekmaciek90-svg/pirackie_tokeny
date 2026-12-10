@@ -1,0 +1,32 @@
+# Pirackie Tokeny
+
+Aplikacja pogodowa napisana w Symfony.
+
+## Stack
+
+- PHP 8.2+
+- Symfony 7.2
+- Doctrine ORM 3 + SQLite (domyślnie `var/data.db`)
+- Twig, CSS, JS
+
+## Wymagania
+
+- PHP >= 8.2 z rozszerzeniem `pdo_sqlite`
+- Composer
+
+## Uruchomienie
+
+```bash
+composer install
+php bin/console doctrine:migrations:migrate
+php bin/console app:weather:import
+php -S 127.0.0.1:8000 -t public
+```
+
+Aplikacja dostępna pod adresem `http://127.0.0.1:8000`.
+
+Opcjonalne wygenerowanie nowych danych pogodowych przed importem:
+
+```bash
+php bin/console app:weather:generate
+```
