@@ -25,6 +25,8 @@ php -S 127.0.0.1:8000 -t public
 
 Aplikacja dostępna pod adresem `http://127.0.0.1:8000`.
 
+Lokalne nadpisanie konfiguracji (np. własne `DATABASE_URL` lub `APP_SECRET`) zapisuj w pliku `.env.local` (ignorowany przez Git).
+
 Opcjonalne wygenerowanie nowych danych pogodowych przed importem:
 
 ```bash
