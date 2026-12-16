@@ -171,11 +171,15 @@ main.container {
     color: var(--muted);
 }
 
+.quick-cities-wrap {
+    margin-top: 0.75rem;
+}
+
 .quick-cities {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-    margin-top: 0.75rem;
+    margin-top: 0.4rem;
 }
 
 .city-chip {
@@ -191,6 +195,12 @@ main.container {
 .city-chip:hover {
     border-color: var(--primary);
     color: var(--primary);
+}
+
+.city-chip.is-active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-contrast);
 }
 
 .alert {
@@ -275,6 +285,11 @@ main.container {
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 0.85rem;
+    transition: border-color 0.15s ease;
+}
+
+.daily-tile:hover {
+    border-color: var(--primary);
 }
 
 .daily-date {
@@ -353,6 +368,12 @@ main.container {
 
 .nav-link:hover {
     background: var(--surface-alt);
+}
+
+.nav-link.is-active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-contrast);
 }
 
 .nav-btn {
@@ -441,7 +462,7 @@ main.container {
 
 .character-showcase {
     grid-column: 2;
-    grid-row: 1 / 3;
+    grid-row: 1 / 4;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -478,6 +499,52 @@ main.container {
     color: var(--muted);
 }
 
+.condition-badge {
+    display: inline-block;
+    margin-top: 0.3rem;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+
+.current-metrics {
+    grid-column: 1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.55rem;
+}
+
+@media (min-width: 420px) {
+    .current-metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.metric-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.55rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.metric-label {
+    font-size: 0.78rem;
+    color: var(--muted);
+}
+
+.metric-value {
+    font-size: 0.98rem;
+    color: var(--text);
+}
+
 .forecast-card .city-header {
     grid-column: 1;
     grid-row: 1;
@@ -488,7 +555,7 @@ main.container {
 
 .forecast-card .tabs {
     grid-column: 1;
-    grid-row: 2;
+    grid-row: 3;
     margin-bottom: 0;
     align-self: start;
 }
@@ -525,9 +592,14 @@ main.container {
         align-self: stretch;
     }
 
-    .forecast-card .tabs {
+    .forecast-card .current-metrics {
         grid-column: 1;
         grid-row: 3;
+    }
+
+    .forecast-card .tabs {
+        grid-column: 1;
+        grid-row: 4;
     }
 
     .forecast-card .current-temp {

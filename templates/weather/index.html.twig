@@ -3,10 +3,25 @@
 {% block title %}{{ 'app.title'|trans }} — {{ 'nav.home'|trans }}{% endblock %}
 
 {% block body %}
-    <div data-controller="city-search">
+    <div
+        data-controller="city-search"
+        data-city-search-station-value="{{ 'weather.station_label'|trans }}"
+        data-city-search-humidity-value="{{ 'weather.humidity'|trans }}"
+        data-city-search-wind-value="{{ 'weather.wind'|trans }}"
+        data-city-search-pressure-value="{{ 'weather.pressure'|trans }}"
+        data-city-search-min-max-value="{{ 'weather.min_max'|trans }}"
+        data-city-search-no-suggestions-value="{{ 'weather.no_suggestions'|trans }}"
+        data-city-search-no-data-title-value="{{ 'weather.error_no_data_title'|trans }}"
+        data-city-search-no-data-msg-value="{{ 'weather.error_no_data_msg'|trans }}"
+        data-city-search-empty-title-value="{{ 'weather.error_empty_title'|trans }}"
+        data-city-search-empty-msg-value="{{ 'weather.error_empty_msg'|trans }}"
+        data-city-search-short-title-value="{{ 'weather.error_short_title'|trans }}"
+        data-city-search-short-msg-value="{{ 'weather.error_short_msg'|trans }}"
+        data-city-search-empty-query-value="{{ 'weather.empty_query_msg'|trans }}"
+    >
         <section class="card search-card">
             <form data-action="submit->city-search#onSubmit" novalidate>
-                <label for="city-input" class="search-label">{{ 'nav.home'|trans }}</label>
+                <label for="city-input" class="search-label">{{ 'weather.search_label'|trans }}</label>
                 <div class="search-row">
                     <input
                         id="city-input"
@@ -17,17 +32,20 @@
                         data-city-search-target="input"
                         data-action="input->city-search#onInput"
                     >
-                    <button type="submit" class="btn btn-primary">{{ 'nav.home'|trans }}</button>
+                    <button type="submit" class="btn btn-primary">{{ 'weather.search_btn'|trans }}</button>
                 </div>
                 <p class="hint">{{ 'weather.search_min_chars'|trans }}</p>
             </form>
 
             <div class="autocomplete-list" data-city-search-target="suggestions" hidden></div>
-            <div class="quick-cities" data-city-search-target="quickList"></div>
+            <div class="quick-cities-wrap">
+                <span class="muted">{{ 'weather.quick_cities_label'|trans }}</span>
+                <div class="quick-cities" data-city-search-target="quickList"></div>
+            </div>
         </section>
 
         <section class="alert alert-error" role="alert" data-city-search-target="errorBox" hidden>
-            <strong data-city-search-target="errorTitle">Błąd</strong>
+            <strong data-city-search-target="errorTitle">{{ 'weather.error_title'|trans }}</strong>
             <p data-city-search-target="errorMessage"></p>
         </section>
 
@@ -52,6 +70,7 @@
                 <div id="weather-character-name" class="character-caption">{{ activeCharacter.name }}</div>
                 <p id="weather-character-quote" class="character-quote"></p>
             </div>
+
             <div class="city-header">
                 <div>
                     <h2 data-city-search-target="cityName">—</h2>
@@ -59,11 +78,26 @@
                 </div>
                 <div class="current-temp">
                     <span class="temp-value" data-city-search-target="currentTemp">—</span>
-                    <span class="muted" data-city-search-target="currentCondition">—</span>
+                    <span class="condition-badge" data-city-search-target="currentCondition">—</span>
                 </div>
             </div>
 
-            <div class="tabs" role="tablist" aria-label="Tryb prognozy">
+            <div class="current-metrics">
+                <div class="metric-box">
+                    <span class="metric-label">{{ 'weather.humidity'|trans }}</span>
+                    <strong class="metric-value" data-city-search-target="currentHumidity">—</strong>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-label">{{ 'weather.wind'|trans }}</span>
+                    <strong class="metric-value" data-city-search-target="currentWind">—</strong>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-label">{{ 'weather.pressure'|trans }}</span>
+                    <strong class="metric-value" data-city-search-target="currentPressure">—</strong>
+                </div>
+            </div>
+
+            <div class="tabs" role="tablist" aria-label="{{ 'weather.daily_view'|trans }}">
                 <button
                     type="button"
                     role="tab"
@@ -95,9 +129,9 @@
                     <table class="intervals-table">
                         <thead>
                             <tr>
-                                <th>Data</th>
-                                <th>Godzina</th>
-                                <th>{{ 'nav.home'|trans }}</th>
+                                <th>{{ 'weather.date'|trans }}</th>
+                                <th>{{ 'weather.time'|trans }}</th>
+                                <th>{{ 'weather.condition'|trans }}</th>
                                 <th>{{ 'weather.temperature_unit'|trans }}</th>
                                 <th>{{ 'weather.humidity'|trans }}</th>
                                 <th>{{ 'weather.wind'|trans }}</th>

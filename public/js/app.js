@@ -18,6 +18,25 @@
             .replace(/"/g, '&quot;');
     }
 
+    function readLabels(root) {
+        const d = root.dataset;
+        return {
+            station: d.citySearchStationValue || 'Stacja',
+            humidity: d.citySearchHumidityValue || 'Wilgotność',
+            wind: d.citySearchWindValue || 'Wiatr',
+            pressure: d.citySearchPressureValue || 'Ciśnienie',
+            minMax: d.citySearchMinMaxValue || 'Min / Max',
+            noSuggestions: d.citySearchNoSuggestionsValue || 'Brak podpowiedzi dla wpisanej frazy.',
+            noDataTitle: d.citySearchNoDataTitleValue || 'Brak źródła danych',
+            noDataMsg: d.citySearchNoDataMsgValue || 'Nie udało się załadować danych pogodowych.',
+            emptyTitle: d.citySearchEmptyTitleValue || 'Puste pole wyszukiwania',
+            emptyMsg: d.citySearchEmptyMsgValue || 'Wpisz nazwę miejscowości, aby sprawdzić prognozę.',
+            shortTitle: d.citySearchShortTitleValue || 'Za krótka fraza',
+            shortMsg: d.citySearchShortMsgValue || 'Wpisz co najmniej 3 znaki nazwy miejscowości.',
+            emptyQuery: d.citySearchEmptyQueryValue || 'Nie znaleziono miejscowości ani prognozy dla frazy %query%.'
+        };
+    }
+
     function getCities() {
         return Array.isArray(window.WEATHER_DATA) ? window.WEATHER_DATA : [];
     }
@@ -52,15 +71,40 @@
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'city-chip';
+            btn.dataset.citySlug = city.slug;
             btn.textContent = city.name;
             btn.addEventListener('click', () => onSelect(city));
             container.appendChild(btn);
         });
     }
 
-    function renderCityForecast(targets, city) {
+    function highlightActiveChip(container, slug) {
+        container.querySelectorAll('.city-chip').forEach((chip) => {
+            chip.classList.toggle('is-active', chip.dataset.citySlug === slug);
+        });
+    }
+
+    function getWeatherVisual(weatherCode) {
+        const defaultVisuals = {
+            sun: '/assets/characters/tung_sahur_sun.jpeg',
+            partly_cloudy: '/assets/characters/tung_sahur_clouds.jpeg',
+            clouds: '/assets/characters/tung_sahur_clouds.jpeg',
+            rain: '/assets/characters/tung_sahur_rain.jpeg',
+            storm: '/assets/characters/tung_sahur_storm.jpeg',
+            snow: '/assets/characters/tung_sahur_snow.jpeg',
+            fog: '/assets/characters/tung_sahur_fog.jpeg'
+        };
+
+        const activeVisuals = window.ACTIVE_CHARACTER && window.ACTIVE_CHARACTER.visuals
+            ? window.ACTIVE_CHARACTER.visuals
+            : defaultVisuals;
+
+        return activeVisuals[weatherCode] || activeVisuals.clouds || defaultVisuals[weatherCode] || defaultVisuals.clouds;
+    }
+
+    function renderCityForecast(targets, city, labels) {
         targets.cityName.textContent = `${city.name}, ${city.country}`;
-        targets.stationInfo.textContent = `Stacja: ${city.station}`;
+        targets.stationInfo.textContent = `${labels.station}: ${city.station}`;
 
         const current = city.intervals[0] || city.daily[0];
         const characterImage = document.querySelector('#weather-character');
@@ -80,8 +124,18 @@
             const quotes = window.WEATHER_QUOTES || {};
             characterQuoteEl.textContent = quotes[current.weatherCode] || quotes.clouds || '';
         }
+
         targets.currentTemp.textContent = current ? `${current.tempC.toFixed(1)} °C` : '—';
         targets.currentCondition.textContent = current ? current.condition : '—';
+        if (targets.currentHumidity) {
+            targets.currentHumidity.textContent = current ? `${current.humidity}%` : '—';
+        }
+        if (targets.currentWind) {
+            targets.currentWind.textContent = current ? `${current.windKmh} km/h` : '—';
+        }
+        if (targets.currentPressure) {
+            targets.currentPressure.textContent = current ? `${current.pressureHpa} hPa` : '—';
+        }
 
         targets.dailyContainer.innerHTML = city.daily
             .map(
@@ -90,10 +144,10 @@
                     <div class="daily-date">${escapeHtml(day.date)}</div>
                     <div class="muted">${escapeHtml(day.condition)}</div>
                     <div class="daily-temp">${day.tempC.toFixed(1)} °C</div>
-                    <div class="muted">Min / Max: ${day.minC.toFixed(1)}° / ${day.maxC.toFixed(1)}°C</div>
-                    <div class="muted">Wilgotność: ${day.humidity}%</div>
-                    <div class="muted">Wiatr: ${day.windKmh} km/h</div>
-                    <div class="muted">Ciśnienie: ${day.pressureHpa} hPa</div>
+                    <div class="muted">${escapeHtml(labels.minMax)}: ${day.minC.toFixed(1)}° / ${day.maxC.toFixed(1)}°C</div>
+                    <div class="muted">${escapeHtml(labels.humidity)}: ${day.humidity}%</div>
+                    <div class="muted">${escapeHtml(labels.wind)}: ${day.windKmh} km/h</div>
+                    <div class="muted">${escapeHtml(labels.pressure)}: ${day.pressureHpa} hPa</div>
                 </article>`
             )
             .join('');
@@ -112,23 +166,6 @@
                 </tr>`
             )
             .join('');
-    }
-    function getWeatherVisual(weatherCode) {
-        const defaultVisuals = {
-            sun: '/assets/characters/tung_sahur_sun.jpeg',
-            partly_cloudy: '/assets/characters/tung_sahur_clouds.jpeg',
-            clouds: '/assets/characters/tung_sahur_clouds.jpeg',
-            rain: '/assets/characters/tung_sahur_rain.jpeg',
-            storm: '/assets/characters/tung_sahur_storm.jpeg',
-            snow: '/assets/characters/tung_sahur_snow.jpeg',
-            fog: '/assets/characters/tung_sahur_fog.jpeg'
-        };
-
-        const activeVisuals = window.ACTIVE_CHARACTER && window.ACTIVE_CHARACTER.visuals
-            ? window.ACTIVE_CHARACTER.visuals
-            : defaultVisuals;
-
-        return activeVisuals[weatherCode] || activeVisuals.clouds || defaultVisuals[weatherCode] || defaultVisuals.clouds;
     }
 
     if (window.Stimulus && window.Stimulus.Application && window.Stimulus.Controller) {
@@ -150,14 +187,18 @@
                 'stationInfo',
                 'currentTemp',
                 'currentCondition',
+                'currentHumidity',
+                'currentWind',
+                'currentPressure',
                 'dailyContainer',
                 'intervalsBody'
             ];
 
             connect() {
+                this.labels = readLabels(this.element);
                 const cities = getCities();
                 if (cities.length === 0) {
-                    this.showError('Brak źródła danych', 'Nie udało się załadować danych pogodowych.');
+                    this.showError(this.labels.noDataTitle, this.labels.noDataMsg);
                     return;
                 }
 
@@ -184,15 +225,12 @@
                 this.clearSuggestions();
 
                 if (query.length === 0) {
-                    this.showError('Puste pole wyszukiwania', 'Wpisz nazwę miejscowości, aby sprawdzić prognozę.');
+                    this.showError(this.labels.emptyTitle, this.labels.emptyMsg);
                     return;
                 }
 
                 if (query.length < MIN_QUERY_LENGTH) {
-                    this.showError(
-                        'Za krótka fraza',
-                        `Wpisz co najmniej ${MIN_QUERY_LENGTH} znaki nazwy miejscowości.`
-                    );
+                    this.showError(this.labels.shortTitle, this.labels.shortMsg);
                     return;
                 }
 
@@ -210,7 +248,7 @@
 
                 if (matches.length === 0) {
                     this.suggestionsTarget.innerHTML =
-                        '<div class="autocomplete-empty">Brak podpowiedzi dla wpisanej frazy.</div>';
+                        `<div class="autocomplete-empty">${escapeHtml(this.labels.noSuggestions)}</div>`;
                     this.suggestionsTarget.hidden = false;
                     return;
                 }
@@ -232,6 +270,7 @@
                 this.clearSuggestions();
                 this.hideError();
                 this.hideEmptyState();
+                highlightActiveChip(this.quickListTarget, city.slug);
 
                 renderCityForecast(
                     {
@@ -239,10 +278,14 @@
                         stationInfo: this.stationInfoTarget,
                         currentTemp: this.currentTempTarget,
                         currentCondition: this.currentConditionTarget,
+                        currentHumidity: this.hasCurrentHumidityTarget ? this.currentHumidityTarget : null,
+                        currentWind: this.hasCurrentWindTarget ? this.currentWindTarget : null,
+                        currentPressure: this.hasCurrentPressureTarget ? this.currentPressureTarget : null,
                         dailyContainer: this.dailyContainerTarget,
                         intervalsBody: this.intervalsBodyTarget
                     },
-                    city
+                    city,
+                    this.labels
                 );
 
                 this.forecastSectionTarget.hidden = false;
@@ -268,7 +311,7 @@
             showEmptyState(query) {
                 this.hideError();
                 this.forecastSectionTarget.hidden = true;
-                this.emptyMessageTarget.textContent = `Nie znaleziono miejscowości ani prognozy dla frazy „${query}”. Wybierz jedną z dostępnych miejscowości:`;
+                this.emptyMessageTarget.textContent = this.labels.emptyQuery.replace('%query%', query);
                 renderQuickChips(this.emptySuggestionsTarget, (city) => this.selectCity(city));
                 this.emptyBoxTarget.hidden = false;
             }
@@ -319,6 +362,7 @@
     document.addEventListener('DOMContentLoaded', () => {
         const root = document.querySelector('[data-controller="city-search"]');
         if (!root) return;
+        const labels = readLabels(root);
         const q = (name) => root.querySelector(`[data-city-search-target="${name}"]`);
         const f = (name) => root.querySelector(`[data-forecast-toggle-target="${name}"]`);
 
@@ -335,16 +379,21 @@
             q('suggestions').hidden = true;
             q('errorBox').hidden = true;
             q('emptyBox').hidden = true;
+            highlightActiveChip(q('quickList'), city.slug);
             renderCityForecast(
                 {
                     cityName: q('cityName'),
                     stationInfo: q('stationInfo'),
                     currentTemp: q('currentTemp'),
                     currentCondition: q('currentCondition'),
+                    currentHumidity: q('currentHumidity'),
+                    currentWind: q('currentWind'),
+                    currentPressure: q('currentPressure'),
                     dailyContainer: q('dailyContainer'),
                     intervalsBody: q('intervalsBody')
                 },
-                city
+                city,
+                labels
             );
             q('forecastSection').hidden = false;
             setTab('daily');
@@ -364,7 +413,7 @@
             const matches = findMatchingCities(val);
             q('suggestions').innerHTML = matches.length
                 ? ''
-                : '<div class="autocomplete-empty">Brak podpowiedzi dla wpisanej frazy.</div>';
+                : `<div class="autocomplete-empty">${escapeHtml(labels.noSuggestions)}</div>`;
             matches.forEach((city) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
@@ -382,11 +431,8 @@
             q('suggestions').hidden = true;
             if (val.length < MIN_QUERY_LENGTH) {
                 q('emptyBox').hidden = true;
-                q('errorTitle').textContent = val.length === 0 ? 'Puste pole wyszukiwania' : 'Za krótka fraza';
-                q('errorMessage').textContent =
-                    val.length === 0
-                        ? 'Wpisz nazwę miejscowości, aby sprawdzić prognozę.'
-                        : `Wpisz co najmniej ${MIN_QUERY_LENGTH} znaki nazwy miejscowości.`;
+                q('errorTitle').textContent = val.length === 0 ? labels.emptyTitle : labels.shortTitle;
+                q('errorMessage').textContent = val.length === 0 ? labels.emptyMsg : labels.shortMsg;
                 q('errorBox').hidden = false;
                 return;
             }
@@ -394,7 +440,7 @@
             if (!city) {
                 q('errorBox').hidden = true;
                 q('forecastSection').hidden = true;
-                q('emptyMessage').textContent = `Nie znaleziono miejscowości ani prognozy dla frazy „${val}”.`;
+                q('emptyMessage').textContent = labels.emptyQuery.replace('%query%', val);
                 renderQuickChips(q('emptySuggestions'), selectCity);
                 q('emptyBox').hidden = false;
                 return;
