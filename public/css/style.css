@@ -398,9 +398,59 @@ main.container {
     color: var(--success-text);
 }
 
-.auth-card {
-    max-width: 460px;
+.auth-shell {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    max-width: 820px;
     margin: 0 auto 1rem;
+    align-items: start;
+}
+
+@media (min-width: 720px) {
+    .auth-shell {
+        grid-template-columns: minmax(0, 1fr) 290px;
+    }
+}
+
+.auth-card,
+.auth-info {
+    margin-bottom: 0;
+}
+
+.auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+}
+
+.auth-tab {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.auth-tab.is-active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-contrast);
+}
+
+.auth-benefits {
+    margin: 0.75rem 0;
+    padding-left: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-size: 0.92rem;
 }
 
 .form-group {

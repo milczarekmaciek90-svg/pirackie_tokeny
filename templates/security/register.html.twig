@@ -1,47 +1,66 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Rejestracja — PirackieTokeny{% endblock %}
+{% block title %}{{ 'auth.register_title'|trans }} — {{ 'app.title'|trans }}{% endblock %}
 
 {% block body %}
-    <section class="card auth-card">
-        <h2 style="margin-top:0;">Rejestracja</h2>
-
-        {{ form_start(registrationForm) }}
-            <div class="form-group">
-                {{ form_label(registrationForm.email) }}
-                {{ form_widget(registrationForm.email, { attr: { class: 'search-input full-width' } }) }}
-                <div class="form-errors">{{ form_errors(registrationForm.email) }}</div>
+    <div class="auth-shell">
+        <section class="card auth-card">
+            <div class="auth-tabs" role="navigation" aria-label="{{ 'auth.register_title'|trans }}">
+                <a href="{{ path('app_login') }}" class="auth-tab">{{ 'nav.login'|trans }}</a>
+                <a href="{{ path('app_register') }}" class="auth-tab is-active" aria-current="page">{{ 'nav.register'|trans }}</a>
             </div>
 
-            <div class="form-group">
-                {{ form_label(registrationForm.username) }}
-                {{ form_widget(registrationForm.username, { attr: { class: 'search-input full-width' } }) }}
-                <div class="form-errors">{{ form_errors(registrationForm.username) }}</div>
-            </div>
+            <h2 style="margin-top:0;">{{ 'auth.register_heading'|trans }}</h2>
+            <p class="muted" style="margin-bottom:1rem;">{{ 'auth.register_subtitle'|trans }}</p>
 
-            <div class="form-group">
-                {{ form_label(registrationForm.preferredLanguage) }}
-                {{ form_widget(registrationForm.preferredLanguage, { attr: { class: 'search-input full-width' } }) }}
-                <div class="form-errors">{{ form_errors(registrationForm.preferredLanguage) }}</div>
-            </div>
+            {{ form_start(registrationForm) }}
+                <div class="form-group">
+                    {{ form_label(registrationForm.email) }}
+                    {{ form_widget(registrationForm.email, { attr: { class: 'search-input full-width' } }) }}
+                    <div class="form-errors">{{ form_errors(registrationForm.email) }}</div>
+                </div>
 
-            <div class="form-group">
-                {{ form_label(registrationForm.plainPassword.first) }}
-                {{ form_widget(registrationForm.plainPassword.first, { attr: { class: 'search-input full-width' } }) }}
-                <div class="form-errors">{{ form_errors(registrationForm.plainPassword.first) }}</div>
-            </div>
+                <div class="form-group">
+                    {{ form_label(registrationForm.username) }}
+                    {{ form_widget(registrationForm.username, { attr: { class: 'search-input full-width' } }) }}
+                    <div class="form-errors">{{ form_errors(registrationForm.username) }}</div>
+                </div>
 
-            <div class="form-group">
-                {{ form_label(registrationForm.plainPassword.second) }}
-                {{ form_widget(registrationForm.plainPassword.second, { attr: { class: 'search-input full-width' } }) }}
-                <div class="form-errors">{{ form_errors(registrationForm.plainPassword.second) }}</div>
-            </div>
+                <div class="form-group">
+                    {{ form_label(registrationForm.preferredLanguage) }}
+                    {{ form_widget(registrationForm.preferredLanguage, { attr: { class: 'search-input full-width' } }) }}
+                    <div class="form-errors">{{ form_errors(registrationForm.preferredLanguage) }}</div>
+                </div>
 
-            <button type="submit" class="btn btn-primary full-width">Utwórz konto</button>
-        {{ form_end(registrationForm) }}
+                <div class="form-group">
+                    {{ form_label(registrationForm.plainPassword.first) }}
+                    {{ form_widget(registrationForm.plainPassword.first, { attr: { class: 'search-input full-width' } }) }}
+                    <p class="hint">{{ 'auth.password_hint'|trans }}</p>
+                    <div class="form-errors">{{ form_errors(registrationForm.plainPassword.first) }}</div>
+                </div>
 
-        <p class="hint" style="margin-top:0.9rem;">
-            Masz już konto? <a href="{{ path('app_login') }}">Zaloguj się</a>.
-        </p>
-    </section>
+                <div class="form-group">
+                    {{ form_label(registrationForm.plainPassword.second) }}
+                    {{ form_widget(registrationForm.plainPassword.second, { attr: { class: 'search-input full-width' } }) }}
+                    <div class="form-errors">{{ form_errors(registrationForm.plainPassword.second) }}</div>
+                </div>
+
+                <button type="submit" class="btn btn-primary full-width">{{ 'auth.register_btn'|trans }}</button>
+            {{ form_end(registrationForm) }}
+
+            <p class="hint" style="margin-top:0.9rem;">
+                {{ 'auth.have_account'|trans }} <a href="{{ path('app_login') }}">{{ 'nav.login'|trans }}</a>.
+            </p>
+        </section>
+
+        <aside class="card auth-info">
+            <h3 style="margin-top:0;">{{ 'auth.benefits_heading'|trans }}</h3>
+            <ul class="auth-benefits">
+                <li>{{ 'auth.benefit_daily_tokens'|trans }}</li>
+                <li>{{ 'auth.benefit_wheel'|trans }}</li>
+                <li>{{ 'auth.benefit_cosmetics'|trans }}</li>
+            </ul>
+            <p class="hint">{{ 'gamification.virtual_currency_notice'|trans }}</p>
+        </aside>
+    </div>
 {% endblock %}

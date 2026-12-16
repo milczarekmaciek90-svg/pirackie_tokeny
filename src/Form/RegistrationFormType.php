@@ -22,13 +22,13 @@ final class RegistrationFormType extends AbstractType
     {
         $builder
             ->add('email', EmailType::class, [
-                'label' => 'Adres e-mail',
+                'label' => 'auth.email_label',
             ])
             ->add('username', TextType::class, [
-                'label' => 'Nazwa użytkownika',
+                'label' => 'auth.username_label',
             ])
             ->add('preferredLanguage', ChoiceType::class, [
-                'label' => 'Preferowany język',
+                'label' => 'auth.language_label',
                 'choices' => [
                     'Polski' => 'pl',
                     'English' => 'en',
@@ -40,11 +40,11 @@ final class RegistrationFormType extends AbstractType
                 'mapped' => false,
                 'invalid_message' => 'Podane hasła muszą być identyczne.',
                 'first_options' => [
-                    'label' => 'Hasło',
+                    'label' => 'auth.password_label',
                     'attr' => ['autocomplete' => 'new-password'],
                 ],
                 'second_options' => [
-                    'label' => 'Powtórz hasło',
+                    'label' => 'auth.password_repeat_label',
                     'attr' => ['autocomplete' => 'new-password'],
                 ],
                 'constraints' => [

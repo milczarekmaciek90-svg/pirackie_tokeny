@@ -1,52 +1,69 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Logowanie — PirackieTokeny{% endblock %}
+{% block title %}{{ 'auth.login_title'|trans }} — {{ 'app.title'|trans }}{% endblock %}
 
 {% block body %}
-    <section class="card auth-card">
-        <h2 style="margin-top:0;">Logowanie</h2>
-
-        {% if error %}
-            <div class="alert alert-error" role="alert">
-                Nieprawidłowy adres e-mail lub hasło.
-            </div>
-        {% endif %}
-
-        <form method="post" action="{{ path('app_login') }}">
-            <div class="form-group">
-                <label for="inputEmail">Adres e-mail</label>
-                <input
-                    id="inputEmail"
-                    type="email"
-                    name="_email"
-                    value="{{ last_email }}"
-                    class="search-input full-width"
-                    autocomplete="email"
-                    required
-                    autofocus
-                >
+    <div class="auth-shell">
+        <section class="card auth-card">
+            <div class="auth-tabs" role="navigation" aria-label="{{ 'auth.login_title'|trans }}">
+                <a href="{{ path('app_login') }}" class="auth-tab is-active" aria-current="page">{{ 'nav.login'|trans }}</a>
+                <a href="{{ path('app_register') }}" class="auth-tab">{{ 'nav.register'|trans }}</a>
             </div>
 
-            <div class="form-group">
-                <label for="inputPassword">Hasło</label>
-                <input
-                    id="inputPassword"
-                    type="password"
-                    name="_password"
-                    class="search-input full-width"
-                    autocomplete="current-password"
-                    required
-                >
-            </div>
+            <h2 style="margin-top:0;">{{ 'auth.login_heading'|trans }}</h2>
+            <p class="muted" style="margin-bottom:1rem;">{{ 'auth.login_subtitle'|trans }}</p>
 
-            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+            {% if error %}
+                <div class="alert alert-error" role="alert">
+                    {{ 'auth.invalid_credentials'|trans }}
+                </div>
+            {% endif %}
 
-            <button type="submit" class="btn btn-primary full-width">Zaloguj się</button>
-        </form>
+            <form method="post" action="{{ path('app_login') }}">
+                <div class="form-group">
+                    <label for="inputEmail">{{ 'auth.email_label'|trans }}</label>
+                    <input
+                        id="inputEmail"
+                        type="email"
+                        name="_email"
+                        value="{{ last_email }}"
+                        class="search-input full-width"
+                        autocomplete="email"
+                        required
+                        autofocus
+                    >
+                </div>
 
-        <p class="hint" style="margin-top:0.9rem;">
-            Nie masz jeszcze konta? <a href="{{ path('app_register') }}">Zarejestruj się</a>.
-            Po pierwszym logowaniu danego dnia otrzymasz <strong>+100 tokenów</strong>!
-        </p>
-    </section>
+                <div class="form-group">
+                    <label for="inputPassword">{{ 'auth.password_label'|trans }}</label>
+                    <input
+                        id="inputPassword"
+                        type="password"
+                        name="_password"
+                        class="search-input full-width"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                <button type="submit" class="btn btn-primary full-width">{{ 'auth.login_btn'|trans }}</button>
+            </form>
+
+            <p class="hint" style="margin-top:0.9rem;">
+                {{ 'auth.no_account'|trans }} <a href="{{ path('app_register') }}">{{ 'nav.register'|trans }}</a>.
+            </p>
+        </section>
+
+        <aside class="card auth-info">
+            <h3 style="margin-top:0;">{{ 'auth.benefits_heading'|trans }}</h3>
+            <ul class="auth-benefits">
+                <li>{{ 'auth.benefit_daily_tokens'|trans }}</li>
+                <li>{{ 'auth.benefit_wheel'|trans }}</li>
+                <li>{{ 'auth.benefit_cosmetics'|trans }}</li>
+            </ul>
+            <p class="hint">{{ 'gamification.virtual_currency_notice'|trans }}</p>
+        </aside>
+    </div>
 {% endblock %}
