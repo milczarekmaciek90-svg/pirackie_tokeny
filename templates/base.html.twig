@@ -50,7 +50,11 @@
                         >{{ 'nav.admin'|trans }}</a>
                     {% endif %}
                     <span class="token-badge" id="topbar-tokens">{{ 'gamification.tokens_label'|trans }}: {{ app.user.tokenBalance }}</span>
-                    <span class="muted">{{ app.user.username }}</span>
+                    <a
+                        href="{{ path('app_user_profile') }}"
+                        class="nav-link {{ currentRoute == 'app_user_profile' ? 'is-active' : '' }}"
+                        {% if currentRoute == 'app_user_profile' %}aria-current="page"{% endif %}
+                    >{{ app.user.username }}</a>
                     <a href="{{ path('app_logout') }}" class="nav-link">{{ 'nav.logout'|trans }}</a>
                 {% else %}
                     <a

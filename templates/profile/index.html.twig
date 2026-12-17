@@ -1,0 +1,126 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'profile.page_title'|trans }} — {{ 'app.title'|trans }}{% endblock %}
+
+{% block body %}
+    <section class="card">
+        <div class="profile-header">
+            <div class="profile-identity">
+                <img
+                    src="{{ activeCharacterVisuals.preview }}"
+                    alt="{{ activeCharacterVisuals.name }}"
+                    class="profile-avatar"
+                >
+                <div>
+                    <h2 style="margin:0;">{{ user.username }}</h2>
+                    <p class="muted">{{ user.email }}</p>
+                    <div class="inventory-badges" style="margin-top:0.4rem;">
+                        <span class="status-pill status-pill--owned">
+                            {{ is_granted('ROLE_ADMIN') ? 'profile.role_admin'|trans : 'profile.role_player'|trans }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-actions">
+                <a href="{{ path('app_inventory_page') }}" class="btn btn-primary">{{ 'nav.inventory'|trans }}</a>
+                <a href="{{ path('app_lottery_page') }}" class="btn">{{ 'nav.lottery'|trans }}</a>
+                <a href="{{ path('app_themes_preview') }}" class="btn">{{ 'nav.themes'|trans }}</a>
+            </div>
+        </div>
+
+        <div class="profile-stats">
+            <div class="metric-box">
+                <span class="metric-label">{{ 'profile.tokens_card_label'|trans }}</span>
+                <strong class="metric-value">{{ user.tokenBalance }} {{ 'lottery.tokens_suffix'|trans }}</strong>
+            </div>
+            <div class="metric-box">
+                <span class="metric-label">{{ 'profile.daily_bonus_label'|trans }}</span>
+                <strong class="metric-value">
+                    {{ dailyRewardReceived ? 'profile.daily_bonus_claimed'|trans : 'profile.daily_bonus_available'|trans }}
+                </strong>
+            </div>
+            <div class="metric-box">
+                <span class="metric-label">{{ 'profile.items_total_label'|trans }}</span>
+                <strong class="metric-value">
+                    {{ totalCopies }}
+                    {% if duplicateCopies > 0 %}
+                        <span class="muted">({{ 'profile.duplicates_label'|trans }}: {{ duplicateCopies }})</span>
+                    {% endif %}
+                </strong>
+            </div>
+        </div>
+    </section>
+
+    <div class="profile-grid">
+        <section class="card" style="margin-bottom:0;">
+            <h3 style="margin-top:0;">{{ 'profile.collection_heading'|trans }}</h3>
+
+            <div class="progress-row">
+                <div class="progress-head">
+                    <span>{{ 'profile.characters_progress'|trans }}</span>
+                    <strong>{{ ownedCharacters }} / {{ totalCharacters }}</strong>
+                </div>
+                <div class="progress-bar" aria-hidden="true">
+                    <div class="progress-fill" style="width: {{ charactersPercent }}%;"></div>
+                </div>
+            </div>
+
+            <div class="progress-row">
+                <div class="progress-head">
+                    <span>{{ 'profile.themes_progress'|trans }}</span>
+                    <strong>{{ ownedThemes }} / {{ totalThemes }}</strong>
+                </div>
+                <div class="progress-bar" aria-hidden="true">
+                    <div class="progress-fill" style="width: {{ themesPercent }}%;"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card" style="margin-bottom:0;">
+            <div class="city-header" style="margin-bottom:0.75rem;">
+                <h3 style="margin:0;">{{ 'profile.active_loadout_heading'|trans }}</h3>
+                <a href="{{ path('app_inventory_page') }}" class="btn">{{ 'inventory.manage_inventory'|trans }}</a>
+            </div>
+
+            <div class="profile-loadout-list">
+                <div class="inventory-summary-body">
+                    <img
+                        src="{{ activeCharacterVisuals.preview }}"
+                        alt="{{ activeCharacterVisuals.name }}"
+                        class="inventory-summary-thumb"
+                    >
+                    <div>
+                        <div class="muted">{{ 'inventory.active_character_label'|trans }}</div>
+                        <strong>{{ activeCharacter ? activeCharacter.name : 'inventory.default_character_name'|trans }}</strong>
+                    </div>
+                </div>
+
+                <div class="inventory-summary-body">
+                    {% set activeThemeSlug = activeTheme ? cosmetic_theme_slug(activeTheme) : 'default' %}
+                    <div class="theme-swatch theme-swatch--compact theme-swatch--{{ activeThemeSlug }}" aria-hidden="true"></div>
+                    <div>
+                        <div class="muted">{{ 'inventory.active_theme_label'|trans }}</div>
+                        <strong>{{ activeTheme ? activeTheme.name : 'inventory.default_theme_name'|trans }}</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <section class="card" style="margin-top:1rem;">
+        <h3 style="margin-top:0;">{{ 'profile.settings_heading'|trans }}</h3>
+        <form method="post" action="{{ path('app_profile_language') }}" class="profile-lang-form">
+            <input type="hidden" name="_token" value="{{ csrf_token('profile_language') }}">
+            <div class="form-group" style="margin-bottom:0;">
+                <label for="profile-language">{{ 'profile.language_label'|trans }}</label>
+                <select id="profile-language" name="language" class="search-input">
+                    <option value="pl" {{ user.preferredLanguage == 'pl' ? 'selected' : '' }}>Polski</option>
+                    <option value="en" {{ user.preferredLanguage == 'en' ? 'selected' : '' }}>English</option>
+                    <option value="uk" {{ user.preferredLanguage == 'uk' ? 'selected' : '' }}>Українська</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">{{ 'profile.save_language_btn'|trans }}</button>
+        </form>
+    </section>
+{% endblock %}
