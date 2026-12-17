@@ -275,4 +275,113 @@ final class LotteryService
             ];
         });
     }
+
+    public function getContractOverview(User $user): array
+    {
+        $userId = $user->getId();
+        if ($userId === null) {
+            throw new \InvalidArgumentException('Użytkownik musi być zapisany w bazie danych.');
+        }
+
+        $contracts = [];
+
+        foreach (self::NEXT_RARITY_MAP as $sourceRarity => $targetRarity) {
+            $sourceEntries = $this->findOwnedThemeEntries($userId, $sourceRarity);
+            $ownedCount = 0;
+            $sourceItems = [];
+
+            foreach ($sourceEntries as $entry) {
+                $cosmetic = $entry->getCosmeticItem();
+                $qty = $entry->getQuantity();
+                $ownedCount += $qty;
+                $sourceItems[] = [
+                    'id' => $cosmetic->getId(),
+                    'name' => $cosmetic->getName(),
+                    'rarity' => $cosmetic->getRarity(),
+                    'asset_path' => $cosmetic->getAssetPath(),
+                    'theme_slug' => $this->resolveThemeSlug($cosmetic->getAssetPath()),
+                    'quantity' => $qty,
+                    'is_active' => $entry->isActive(),
+                ];
+            }
+
+            $targetThemes = $this->findTargetThemesByRarity($targetRarity);
+            $totalWeight = 0.0;
+            foreach ($targetThemes as $targetTheme) {
+                $totalWeight += $targetTheme->getDropWeight();
+            }
+
+            $targetItems = [];
+            foreach ($targetThemes as $targetTheme) {
+                $probability = $totalWeight > 0.0
+                    ? round(($targetTheme->getDropWeight() / $totalWeight) * 100, 2)
+                    : round(100 / count($targetThemes), 2);
+
+                $targetItems[] = [
+                    'id' => $targetTheme->getId(),
+                    'name' => $targetTheme->getName(),
+                    'rarity' => $targetTheme->getRarity(),
+                    'asset_path' => $targetTheme->getAssetPath(),
+                    'theme_slug' => $this->resolveThemeSlug($targetTheme->getAssetPath()),
+                    'probability_percent' => $probability,
+                ];
+            }
+
+            $hasTargetPool = $targetItems !== [];
+
+            $contracts[] = [
+                'source_rarity' => $sourceRarity,
+                'target_rarity' => $targetRarity,
+                'required_count' => self::CONTRACT_REQUIRED_COUNT,
+                'owned_count' => $ownedCount,
+                'missing_count' => max(0, self::CONTRACT_REQUIRED_COUNT - $ownedCount),
+                'progress_percent' => min(100, (int) round(($ownedCount / self::CONTRACT_REQUIRED_COUNT) * 100)),
+                'has_target_pool' => $hasTargetPool,
+                'can_execute' => $ownedCount >= self::CONTRACT_REQUIRED_COUNT && $hasTargetPool,
+                'source_items' => $sourceItems,
+                'target_items' => $targetItems,
+            ];
+        }
+
+        return $contracts;
+    }
+
+    private function findOwnedThemeEntries(int $userId, string $rarity): array
+    {
+        return $this->entityManager->createQueryBuilder()
+            ->select('i', 'c')
+            ->from(InventoryItem::class, 'i')
+            ->innerJoin('i.cosmeticItem', 'c')
+            ->andWhere('IDENTITY(i.user) = :userId')
+            ->andWhere('c.type = :type')
+            ->andWhere('c.rarity = :rarity')
+            ->andWhere('i.quantity > 0')
+            ->setParameter('userId', $userId)
+            ->setParameter('type', CosmeticItem::TYPE_THEME)
+            ->setParameter('rarity', $rarity)
+            ->orderBy('i.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    private function findTargetThemesByRarity(string $rarity): array
+    {
+        return $this->entityManager->createQueryBuilder()
+            ->select('c')
+            ->from(CosmeticItem::class, 'c')
+            ->andWhere('c.type = :type')
+            ->andWhere('c.rarity = :rarity')
+            ->setParameter('type', CosmeticItem::TYPE_THEME)
+            ->setParameter('rarity', $rarity)
+            ->orderBy('c.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    private function resolveThemeSlug(string $assetPath): string
+    {
+        $slug = pathinfo($assetPath, PATHINFO_FILENAME);
+
+        return $slug !== '' ? $slug : 'default';
+    }
 }

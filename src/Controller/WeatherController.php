@@ -15,6 +15,7 @@ use App\Service\WeatherDataGenerator;
 use App\Service\WeatherDataImporter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -67,6 +68,241 @@ final class WeatherController extends AbstractController
         return $this->json([
             'cities' => $this->loadNormalizedCities(),
         ]);
+    }
+
+    #[Route('/api/cities', name: 'api_cities_list', methods: ['GET'])]
+    public function apiCities(Request $request): JsonResponse
+    {
+        $query = trim((string) $request->query->get('q', ''));
+        $limitRaw = trim((string) $request->query->get('limit', ''));
+        $limit = null;
+
+        if ($limitRaw !== '') {
+            if (!ctype_digit($limitRaw) || (int) $limitRaw <= 0) {
+                return $this->json(
+                    ['error' => 'Parametr limit musi być dodatnią liczbą całkowitą.'],
+                    Response::HTTP_BAD_REQUEST,
+                );
+            }
+            $limit = (int) $limitRaw;
+        }
+
+        $cities = $this->ensureCitiesLoaded();
+        $forecastCityMap = array_flip($this->forecastRepository->findCityIdsWithForecasts());
+
+        $queryLower = mb_strtolower($query);
+        $querySlug = $this->slugify($query);
+
+        $items = [];
+        foreach ($cities as $city) {
+            $cityId = $city->getId();
+            if ($cityId === null) {
+                continue;
+            }
+
+            $slug = $this->slugify($city->getName());
+            if ($query !== '') {
+                $nameLower = mb_strtolower($city->getName());
+                $countryLower = mb_strtolower($city->getCountry());
+                $matchesQuery = str_contains($nameLower, $queryLower)
+                    || str_contains($countryLower, $queryLower)
+                    || ($querySlug !== '' && str_contains($slug, $querySlug));
+
+                if (!$matchesQuery) {
+                    continue;
+                }
+            }
+
+            $stations = $city->getWeatherStations();
+            $activeStationsCount = 0;
+            foreach ($stations as $station) {
+                if ($station->isActive()) {
+                    $activeStationsCount++;
+                }
+            }
+
+            $items[] = [
+                'id' => $cityId,
+                'slug' => $slug,
+                'name' => $city->getName(),
+                'country' => $city->getCountry(),
+                'latitude' => $city->getLatitude(),
+                'longitude' => $city->getLongitude(),
+                'stations_count' => $stations->count(),
+                'active_stations_count' => $activeStationsCount,
+                'has_forecast' => isset($forecastCityMap[$cityId]),
+            ];
+        }
+
+        if ($limit !== null) {
+            $items = array_slice($items, 0, $limit);
+        }
+
+        return $this->json([
+            'count' => count($items),
+            'cities' => $items,
+        ]);
+    }
+
+    #[Route('/api/cities/{city}/forecast', name: 'api_city_forecast', methods: ['GET'])]
+    public function apiCityForecast(string $city, Request $request): JsonResponse
+    {
+        $daysRaw = trim((string) $request->query->get('days', ''));
+        $days = null;
+        if ($daysRaw !== '') {
+            if (!ctype_digit($daysRaw) || (int) $daysRaw < 1 || (int) $daysRaw > 30) {
+                return $this->json(
+                    ['error' => 'Parametr days musi być liczbą całkowitą od 1 do 30.'],
+                    Response::HTTP_BAD_REQUEST,
+                );
+            }
+            $days = (int) $daysRaw;
+        }
+
+        $dateParam = trim((string) $request->query->get('date', ''));
+        if ($dateParam !== '') {
+            $parsedDate = \DateTimeImmutable::createFromFormat('!Y-m-d', $dateParam);
+            $lastErrors = \DateTimeImmutable::getLastErrors();
+            $hasErrors = is_array($lastErrors) && ($lastErrors['warning_count'] > 0 || $lastErrors['error_count'] > 0);
+            if (!$parsedDate instanceof \DateTimeImmutable || $hasErrors || $parsedDate->format('Y-m-d') !== $dateParam) {
+                return $this->json(
+                    ['error' => 'Parametr date musi mieć format RRRR-MM-DD.'],
+                    Response::HTTP_BAD_REQUEST,
+                );
+            }
+        }
+
+        $view = trim((string) $request->query->get('view', 'all'));
+        if ($view === '') {
+            $view = 'all';
+        }
+        if (!in_array($view, ['all', 'daily', 'intervals'], true)) {
+            return $this->json(
+                ['error' => 'Parametr view musi mieć wartość: all, daily lub intervals.'],
+                Response::HTTP_BAD_REQUEST,
+            );
+        }
+
+        $cities = $this->ensureCitiesLoaded();
+        $matchedCity = null;
+        $trimmedCity = trim($city);
+        $citySlug = $this->slugify($trimmedCity);
+        $cityLower = mb_strtolower($trimmedCity);
+
+        if (ctype_digit($trimmedCity)) {
+            $targetId = (int) $trimmedCity;
+            foreach ($cities as $candidate) {
+                if ($candidate->getId() === $targetId) {
+                    $matchedCity = $candidate;
+                    break;
+                }
+            }
+        }
+
+        if ($matchedCity === null) {
+            foreach ($cities as $candidate) {
+                if ($this->slugify($candidate->getName()) === $citySlug || mb_strtolower($candidate->getName()) === $cityLower) {
+                    $matchedCity = $candidate;
+                    break;
+                }
+            }
+        }
+
+        if ($matchedCity === null || $matchedCity->getId() === null) {
+            return $this->json(
+                [
+                    'error' => 'Nie znaleziono miejscowości.',
+                    'query' => $city,
+                ],
+                Response::HTTP_NOT_FOUND,
+            );
+        }
+
+        $cityPayload = [
+            'id' => $matchedCity->getId(),
+            'slug' => $this->slugify($matchedCity->getName()),
+            'name' => $matchedCity->getName(),
+            'country' => $matchedCity->getCountry(),
+            'latitude' => $matchedCity->getLatitude(),
+            'longitude' => $matchedCity->getLongitude(),
+        ];
+
+        $forecasts = $this->forecastRepository->findByCityIdWithStation($matchedCity->getId());
+        if ($forecasts === []) {
+            return $this->json(
+                [
+                    'error' => 'Brak prognozy dla wybranej miejscowości.',
+                    'city' => $cityPayload,
+                ],
+                Response::HTTP_NOT_FOUND,
+            );
+        }
+
+        $formatted = $this->formatCityFromEntities($matchedCity, $forecasts);
+        $daily = $formatted['daily'];
+        $intervals = $formatted['intervals'];
+
+        if ($dateParam !== '') {
+            $daily = array_values(array_filter(
+                $daily,
+                static fn (array $entry): bool => $entry['date'] === $dateParam,
+            ));
+            $intervals = array_values(array_filter(
+                $intervals,
+                static fn (array $entry): bool => $entry['date'] === $dateParam,
+            ));
+
+            if ($daily === [] && $intervals === []) {
+                return $this->json(
+                    [
+                        'error' => 'Brak prognozy dla podanej daty.',
+                        'date' => $dateParam,
+                    ],
+                    Response::HTTP_NOT_FOUND,
+                );
+            }
+        } elseif ($days !== null) {
+            $daily = array_slice($daily, 0, $days);
+            $allowedDates = array_flip(array_column($daily, 'date'));
+            $intervals = array_values(array_filter(
+                $intervals,
+                static fn (array $entry): bool => isset($allowedDates[$entry['date']]),
+            ));
+        }
+
+        $responsePayload = [
+            'city' => $cityPayload,
+            'station' => $formatted['station'],
+            'current' => $intervals[0] ?? ($daily[0] ?? null),
+        ];
+
+        if ($view === 'all' || $view === 'daily') {
+            $responsePayload['daily'] = $daily;
+        }
+
+        if ($view === 'all' || $view === 'intervals') {
+            $responsePayload['intervals'] = $intervals;
+        }
+
+        $responsePayload['meta'] = [
+            'days_count' => count($daily),
+            'intervals_count' => count($intervals),
+            'disclaimer' => $this->translator->trans('footer.demo_disclaimer'),
+        ];
+
+        return $this->json($responsePayload);
+    }
+
+    private function ensureCitiesLoaded(): array
+    {
+        $dbCities = $this->cityRepository->findAllWithStations();
+
+        if ($dbCities === []) {
+            $this->bootstrapDatabaseFromJson();
+            $dbCities = $this->cityRepository->findAllWithStations();
+        }
+
+        return $dbCities;
     }
 
     private function loadNormalizedCities(): array

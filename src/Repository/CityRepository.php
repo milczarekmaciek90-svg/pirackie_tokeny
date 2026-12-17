@@ -34,4 +34,14 @@ class CityRepository extends ServiceEntityRepository
     {
         return $this->findOneBy(['name' => $name, 'country' => $country]);
     }
+
+    public function findAllWithStations(): array
+    {
+        return $this->createQueryBuilder('c')
+            ->leftJoin('c.weatherStations', 's')
+            ->addSelect('s')
+            ->orderBy('c.name', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
 }

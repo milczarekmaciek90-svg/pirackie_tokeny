@@ -62,4 +62,44 @@ class ForecastRepository extends ServiceEntityRepository
 
         return $qb->getQuery()->getResult();
     }
+
+    public function findCityIdsWithForecasts(): array
+    {
+        $rows = $this->createQueryBuilder('f')
+            ->select('DISTINCT c.id AS cityId')
+            ->innerJoin('f.weatherStation', 's')
+            ->innerJoin('s.city', 'c')
+            ->andWhere('s.active = true')
+            ->getQuery()
+            ->getScalarResult();
+
+        $ids = [];
+        foreach ($rows as $row) {
+            if (isset($row['cityId'])) {
+                $ids[] = (int) $row['cityId'];
+            }
+        }
+
+        return $ids;
+    }
+
+    public function countByCityMap(): array
+    {
+        $rows = $this->createQueryBuilder('f')
+            ->select('c.id AS cityId, COUNT(f.id) AS forecastsCount')
+            ->innerJoin('f.weatherStation', 's')
+            ->innerJoin('s.city', 'c')
+            ->groupBy('c.id')
+            ->getQuery()
+            ->getScalarResult();
+
+        $map = [];
+        foreach ($rows as $row) {
+            if (isset($row['cityId'])) {
+                $map[(int) $row['cityId']] = (int) $row['forecastsCount'];
+            }
+        }
+
+        return $map;
+    }
 }

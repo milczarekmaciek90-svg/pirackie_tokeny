@@ -34,6 +34,7 @@ security:
     access_control:
         - { path: ^/admin, roles: ROLE_ADMIN }
         - { path: ^/lottery, roles: ROLE_USER }
+        - { path: ^/contracts, roles: ROLE_USER }
         - { path: ^/api/lottery, roles: ROLE_USER }
         - { path: ^/inventory, roles: ROLE_USER }
         - { path: ^/api/inventory, roles: ROLE_USER }

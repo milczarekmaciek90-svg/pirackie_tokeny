@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Repository\InventoryItemRepository;
+use App\Service\LotteryService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -26,6 +27,21 @@ final class LotteryPageController extends AbstractController
 
         return $this->render('lottery/index.html.twig', [
             'inventory' => $inventory,
+            'inventoryCsrfToken' => $csrfTokenManager->getToken(InventoryController::CSRF_TOKEN_ID)->getValue(),
+        ]);
+    }
+
+    #[Route('/contracts', name: 'app_contracts_page', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
+    public function contracts(
+        #[CurrentUser] User $user,
+        LotteryService $lotteryService,
+        CsrfTokenManagerInterface $csrfTokenManager,
+    ): Response {
+        return $this->render('contracts/index.html.twig', [
+            'contracts' => $lotteryService->getContractOverview($user),
+            'requiredCount' => LotteryService::CONTRACT_REQUIRED_COUNT,
+            'contractCsrfToken' => $csrfTokenManager->getToken(LotteryController::CONTRACT_CSRF_TOKEN_ID)->getValue(),
             'inventoryCsrfToken' => $csrfTokenManager->getToken(InventoryController::CSRF_TOKEN_ID)->getValue(),
         ]);
     }

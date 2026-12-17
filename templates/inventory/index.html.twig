@@ -19,7 +19,10 @@
                     <h2 style="margin:0;">{{ 'inventory.heading'|trans }}</h2>
                     <p class="muted">{{ 'inventory.subtitle'|trans }}</p>
                 </div>
-                <a href="{{ path('app_lottery_page') }}" class="btn btn-primary">{{ 'nav.lottery'|trans }}</a>
+                <div class="admin-actions">
+                    <a href="{{ path('app_contracts_page') }}" class="btn">{{ 'nav.contracts'|trans }}</a>
+                    <a href="{{ path('app_lottery_page') }}" class="btn btn-primary">{{ 'nav.lottery'|trans }}</a>
+                </div>
             </div>
 
             <div class="inventory-summary">

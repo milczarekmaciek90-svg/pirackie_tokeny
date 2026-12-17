@@ -1,0 +1,164 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Pulpit — {{ 'nav.admin'|trans }}{% endblock %}
+
+{% block body %}
+    {% include 'admin/_nav.html.twig' %}
+
+    <section class="card">
+        <div class="city-header">
+            <div>
+                <h2>Panel administratora</h2>
+                <p class="muted">Podsumowanie danych pogodowych, stacji pomiarowych, prognoz i kont użytkowników.</p>
+            </div>
+        </div>
+
+        <div class="admin-stats-grid">
+            <a href="{{ path('admin_city_index') }}" class="admin-stat-card">
+                <span class="admin-stat-value">{{ stats.cities }}</span>
+                <span class="admin-stat-label">Miejscowości</span>
+            </a>
+            <a href="{{ path('admin_station_index') }}" class="admin-stat-card">
+                <span class="admin-stat-value">{{ stats.stations }}</span>
+                <span class="admin-stat-label">Stacje (aktywne: {{ stats.activeStations }}, nieaktywne: {{ stats.inactiveStations }})</span>
+            </a>
+            <a href="{{ path('admin_forecast_index') }}" class="admin-stat-card">
+                <span class="admin-stat-value">{{ stats.forecasts }}</span>
+                <span class="admin-stat-label">Prognozy w bazie</span>
+            </a>
+            <div class="admin-stat-card">
+                <span class="admin-stat-value">{{ stats.users }}</span>
+                <span class="admin-stat-label">Użytkownicy (admini: {{ stats.admins }})</span>
+            </div>
+            <div class="admin-stat-card">
+                <span class="admin-stat-value">{{ stats.cosmetics }}</span>
+                <span class="admin-stat-label">Przedmioty kosmetyczne</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h3 style="margin-top:0;">Szybkie akcje</h3>
+        <div class="admin-actions">
+            <a href="{{ path('admin_city_new') }}" class="btn btn-primary">Dodaj miejscowość</a>
+            <a href="{{ path('admin_station_new') }}" class="btn btn-primary">Dodaj stację</a>
+            <a href="{{ path('admin_forecast_new') }}" class="btn btn-primary">Dodaj prognozę</a>
+            <form method="post" action="{{ path('admin_weather_refresh') }}" style="display:inline;">
+                <input type="hidden" name="_token" value="{{ csrf_token('admin_weather_refresh') }}">
+                <button type="submit" class="btn">Odśwież dane pogodowe (7 dni)</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="city-header">
+            <h3 style="margin:0;">Miejscowości i stacje</h3>
+            <a href="{{ path('admin_city_index') }}" class="btn">Wszystkie miejscowości</a>
+        </div>
+        {% if citySummaries is empty %}
+            <p class="muted">Brak miejscowości w bazie.</p>
+        {% else %}
+            <div class="table-wrap">
+                <table class="intervals-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nazwa</th>
+                            <th>Kraj</th>
+                            <th>Stacje</th>
+                            <th>Aktywne stacje</th>
+                            <th>Prognozy</th>
+                            <th>Akcje</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for city in citySummaries %}
+                            <tr>
+                                <td>{{ city.id }}</td>
+                                <td>{{ city.name }}</td>
+                                <td>{{ city.country }}</td>
+                                <td>{{ city.stationsCount }}</td>
+                                <td>{{ city.activeStationsCount }}</td>
+                                <td>{{ city.forecastsCount }}</td>
+                                <td class="admin-actions">
+                                    <a href="{{ path('admin_city_show', { id: city.id }) }}" class="btn">Podgląd</a>
+                                    <a href="{{ path('admin_city_edit', { id: city.id }) }}" class="btn">Edytuj</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <div class="city-header">
+            <h3 style="margin:0;">Ostatnie prognozy</h3>
+            <a href="{{ path('admin_forecast_index') }}" class="btn">Wszystkie prognozy</a>
+        </div>
+        {% if recentForecasts is empty %}
+            <p class="muted">Brak prognoz w bazie.</p>
+        {% else %}
+            <div class="table-wrap">
+                <table class="intervals-table">
+                    <thead>
+                        <tr>
+                            <th>Czas</th>
+                            <th>Miasto / Stacja</th>
+                            <th>Temp.</th>
+                            <th>Stan</th>
+                            <th>Akcje</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for forecast in recentForecasts %}
+                            <tr>
+                                <td>{{ forecast.forecastTime|date('Y-m-d H:i') }}</td>
+                                <td>{{ forecast.weatherStation.city.name }} ({{ forecast.weatherStation.code }})</td>
+                                <td>{{ forecast.temperature }} °C</td>
+                                <td>{{ forecast.weatherState }}</td>
+                                <td class="admin-actions">
+                                    <a href="{{ path('admin_forecast_show', { id: forecast.id }) }}" class="btn">Podgląd</a>
+                                    <a href="{{ path('admin_forecast_edit', { id: forecast.id }) }}" class="btn">Edytuj</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h3 style="margin-top:0;">Użytkownicy</h3>
+        {% if users is empty %}
+            <p class="muted">Brak użytkowników w bazie.</p>
+        {% else %}
+            <div class="table-wrap">
+                <table class="intervals-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nazwa użytkownika</th>
+                            <th>E-mail</th>
+                            <th>Role</th>
+                            <th>Saldo tokenów</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for account in users %}
+                            <tr>
+                                <td>{{ account.id }}</td>
+                                <td>{{ account.username }}</td>
+                                <td>{{ account.email }}</td>
+                                <td>{{ account.roles|join(', ') }}</td>
+                                <td>{{ account.tokenBalance }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

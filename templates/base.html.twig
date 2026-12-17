@@ -33,6 +33,11 @@
                         {% if currentRoute == 'app_lottery_page' %}aria-current="page"{% endif %}
                     >{{ 'nav.lottery'|trans }}</a>
                     <a
+                        href="{{ path('app_contracts_page') }}"
+                        class="nav-link {{ currentRoute == 'app_contracts_page' ? 'is-active' : '' }}"
+                        {% if currentRoute == 'app_contracts_page' %}aria-current="page"{% endif %}
+                    >{{ 'nav.contracts'|trans }}</a>
+                    <a
                         href="{{ path('app_inventory_page') }}"
                         class="nav-link {{ currentRoute == 'app_inventory_page' ? 'is-active' : '' }}"
                         {% if currentRoute == 'app_inventory_page' %}aria-current="page"{% endif %}

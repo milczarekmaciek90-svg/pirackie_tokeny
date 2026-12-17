@@ -1,0 +1,188 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'contracts.page_title'|trans }} — {{ 'app.title'|trans }}{% endblock %}
+
+{% block body %}
+    <div
+        data-controller="contracts"
+        data-contracts-execute-url-value="{{ path('api_lottery_contract') }}"
+        data-contracts-activate-url-value="{{ path('api_inventory_activate', {id: 999999}) }}"
+        data-contracts-csrf-value="{{ contractCsrfToken }}"
+        data-contracts-inventory-csrf-value="{{ inventoryCsrfToken }}"
+        data-contracts-execute-label-value="{{ 'contracts.execute_btn'|trans }}"
+        data-contracts-executing-label-value="{{ 'contracts.executing_btn'|trans }}"
+        data-contracts-confirm-value="{{ 'contracts.confirm_execute'|trans }}"
+        data-contracts-ready-label-value="{{ 'contracts.ready_label'|trans }}"
+        data-contracts-missing-label-value="{{ 'contracts.missing_label'|trans }}"
+        data-contracts-owned-empty-value="{{ 'contracts.owned_themes_empty'|trans }}"
+        data-contracts-no-target-value="{{ 'contracts.no_target_pool'|trans }}"
+        data-contracts-qty-label-value="{{ 'inventory.quantity_label'|trans }}"
+        data-contracts-new-label-value="{{ 'lottery.result_new'|trans }}"
+        data-contracts-duplicate-label-value="{{ 'lottery.result_duplicate'|trans }}"
+        data-contracts-activate-label-value="{{ 'lottery.result_equip_btn'|trans }}"
+        data-contracts-active-label-value="{{ 'inventory.active_badge'|trans }}"
+        data-contracts-success-label-value="{{ 'contracts.result_success'|trans }}"
+        data-contracts-error-generic-value="{{ 'contracts.error_generic'|trans }}"
+        data-contracts-error-connection-value="{{ 'contracts.error_connection'|trans }}"
+        data-contracts-error-activate-value="{{ 'lottery.error_activate'|trans }}"
+        data-contracts-type-label-value="{{ 'cosmetics.type.motyw'|trans }}"
+        data-contracts-rarity-labels-value="{{ {
+            pospolity: 'cosmetics.rarity.pospolity'|trans,
+            rzadki: 'cosmetics.rarity.rzadki'|trans,
+            epicki: 'cosmetics.rarity.epicki'|trans,
+            legendarny: 'cosmetics.rarity.legendarny'|trans
+        }|json_encode }}"
+    >
+        <section class="card">
+            <div class="city-header">
+                <div>
+                    <h2 style="margin:0;">{{ 'contracts.heading'|trans }}</h2>
+                    <p class="muted">{{ 'contracts.subtitle'|trans }}</p>
+                </div>
+                <div class="admin-actions">
+                    <a href="{{ path('app_lottery_page') }}" class="btn">{{ 'nav.lottery'|trans }}</a>
+                    <a href="{{ path('app_inventory_page') }}" class="btn">{{ 'nav.inventory'|trans }}</a>
+                </div>
+            </div>
+            <p class="muted"><strong>{{ 'contracts.rule_label'|trans }}:</strong> {{ 'contracts.rule_value'|trans }}</p>
+        </section>
+
+        <div class="alert" role="status" data-contracts-target="feedback" hidden></div>
+
+        <section class="card">
+            <div class="lottery-result-card" data-contracts-target="resultCard">
+                <h3 style="margin:0;">{{ 'contracts.result_heading'|trans }}</h3>
+                <p class="muted" data-contracts-target="resultPlaceholder">{{ 'contracts.result_placeholder'|trans }}</p>
+                <div class="lottery-result-body" data-contracts-target="resultBody" hidden>
+                    <div class="lottery-result-media" data-contracts-target="resultMedia"></div>
+                    <div class="lottery-result-info">
+                        <h4 class="lottery-result-name" data-contracts-target="resultName"></h4>
+                        <div class="inventory-badges">
+                            <span class="rarity-badge" data-contracts-target="resultRarity"></span>
+                            <span class="muted" data-contracts-target="resultType">{{ 'cosmetics.type.motyw'|trans }}</span>
+                            <span class="active-pill" data-contracts-target="resultStatus"></span>
+                        </div>
+                        <div class="muted" data-contracts-target="resultQty"></div>
+                        <div>
+                            <button
+                                type="button"
+                                class="btn btn-primary"
+                                data-contracts-target="resultEquipBtn"
+                                data-action="click->contracts#activateWonItem"
+                            >
+                                {{ 'lottery.result_equip_btn'|trans }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="inventory-grid" data-contracts-target="grid">
+                {% for contract in contracts %}
+                    <article
+                        class="inventory-card contract-card {{ contract.can_execute ? 'is-ready' : '' }}"
+                        data-contract-card
+                        data-source-rarity="{{ contract.source_rarity }}"
+                        data-target-rarity="{{ contract.target_rarity }}"
+                    >
+                        <div class="contract-tier-head">
+                            <span class="rarity-badge rarity-{{ contract.source_rarity }}">
+                                {{ ('cosmetics.rarity.' ~ contract.source_rarity)|trans }}
+                            </span>
+                            <span class="contract-arrow" aria-hidden="true">-&gt;</span>
+                            <span class="rarity-badge rarity-{{ contract.target_rarity }}">
+                                {{ ('cosmetics.rarity.' ~ contract.target_rarity)|trans }}
+                            </span>
+                        </div>
+
+                        <div>
+                            <div class="inventory-summary-head">
+                                <span class="muted">{{ 'contracts.progress_label'|trans }}</span>
+                                <strong data-contract-counter>{{ contract.owned_count }} / {{ contract.required_count }}</strong>
+                            </div>
+                            <div class="contract-progress-bar">
+                                <div
+                                    class="contract-progress-fill"
+                                    data-contract-progress-fill
+                                    style="width: {{ contract.progress_percent }}%;"
+                                ></div>
+                            </div>
+                            <div class="muted" data-contract-status-note>
+                                {% if not contract.has_target_pool %}
+                                    {{ 'contracts.no_target_pool'|trans }}
+                                {% elseif contract.can_execute %}
+                                    {{ 'contracts.ready_label'|trans }}
+                                {% else %}
+                                    {{ 'contracts.missing_label'|trans({'%count%': contract.missing_count}) }}
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="inventory-card-title" style="font-size:0.9rem;">{{ 'contracts.owned_themes_heading'|trans }}</h4>
+                            <ul class="contract-list" data-contract-source-list>
+                                {% if contract.source_items is empty %}
+                                    <li class="muted">{{ 'contracts.owned_themes_empty'|trans }}</li>
+                                {% else %}
+                                    {% for item in contract.source_items %}
+                                        <li class="contract-list-item">
+                                            <span class="contract-list-name">
+                                                <span class="contract-swatch-mini theme-swatch--{{ item.theme_slug }}" aria-hidden="true"></span>
+                                                <span>{{ item.name }}</span>
+                                            </span>
+                                            <strong>x{{ item.quantity }}</strong>
+                                        </li>
+                                    {% endfor %}
+                                {% endif %}
+                            </ul>
+                        </div>
+
+                        <div>
+                            <h4 class="inventory-card-title" style="font-size:0.9rem;">{{ 'contracts.possible_rewards_heading'|trans }}</h4>
+                            <ul class="contract-list" data-contract-target-list>
+                                {% if contract.target_items is empty %}
+                                    <li class="muted">{{ 'contracts.no_target_pool'|trans }}</li>
+                                {% else %}
+                                    {% for reward in contract.target_items %}
+                                        <li class="contract-list-item">
+                                            <span class="contract-list-name">
+                                                <span class="contract-swatch-mini theme-swatch--{{ reward.theme_slug }}" aria-hidden="true"></span>
+                                                <span>{{ reward.name }}</span>
+                                            </span>
+                                            <span class="muted">{{ reward.probability_percent|number_format(2, '.', '') }}%</span>
+                                        </li>
+                                    {% endfor %}
+                                {% endif %}
+                            </ul>
+                        </div>
+
+                        <form
+                            method="post"
+                            action="{{ path('api_lottery_contract') }}"
+                            data-action="submit->contracts#execute"
+                            data-contract-form
+                        >
+                            <input type="hidden" name="_token" value="{{ contractCsrfToken }}">
+                            <input type="hidden" name="rarity" value="{{ contract.source_rarity }}">
+                            <button
+                                type="submit"
+                                class="btn btn-primary full-width"
+                                data-contract-submit-btn
+                                {% if not contract.can_execute %}disabled{% endif %}
+                            >
+                                {{ 'contracts.execute_btn'|trans }}
+                            </button>
+                        </form>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    <script src="https://unpkg.com/@hotwired/stimulus@3.2.2/dist/stimulus.umd.js"></script>
+    <script src="{{ asset('js/contracts.js') }}"></script>
+{% endblock %}
