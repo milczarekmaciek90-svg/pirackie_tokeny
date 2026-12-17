@@ -69,6 +69,8 @@ error:
     server_error: "Wystąpił nieoczekiwany błąd serwera."
 
 confirm:
+    delete_city: "Usunąć miejscowość wraz ze stacjami i prognozami?"
+    delete_station: "Usunąć stację wraz z prognozami?"
     delete_record: "Czy na pewno chcesz usunąć wybrany rekord?"
     trade_up_destroy: "Czy na pewno chcesz zniszczyć 10 pospolitych przedmiotów w zamian za 1 losowy wyższej rzadkości?"
 
