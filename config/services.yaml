@@ -11,6 +11,9 @@ services:
             $defaultDataPath: '%app.default_weather_data_path%'
             $supportedLocales: '%app.supported_locales%'
 
+    Doctrine\DBAL\Driver\AbstractSQLiteDriver\Middleware\EnableForeignKeys:
+        tags: [doctrine.middleware]
+
     App\:
         resource: '../src/'
         exclude:

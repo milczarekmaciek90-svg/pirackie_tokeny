@@ -69,6 +69,8 @@ error:
     server_error: "An unexpected server error occurred."
 
 confirm:
+    delete_city: "Delete this city and all its stations and forecasts?"
+    delete_station: "Delete this station and all its forecasts?"
     delete_record: "Are you sure you want to delete the selected record?"
     trade_up_destroy: "Are you sure you want to destroy 10 common items to roll 1 higher-rarity item?"
 
