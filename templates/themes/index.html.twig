@@ -1,0 +1,178 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'themes.page_title'|trans }} — {{ 'app.title'|trans }}{% endblock %}
+
+{% block body %}
+    <div
+        data-controller="theme-preview"
+        data-theme-preview-saved-css-value="{{ activeThemeCssPath }}"
+        data-theme-preview-csrf-value="{{ csrfToken }}"
+        data-theme-preview-activate-url-value="{{ path('api_inventory_activate', {id: 999999}) }}"
+        data-theme-preview-deactivate-url-value="{{ path('api_inventory_deactivate', {type: 'motyw'}) }}"
+        data-theme-preview-status-active-value="{{ 'themes.status_active'|trans }}"
+        data-theme-preview-status-owned-value="{{ 'themes.status_owned'|trans }}"
+        data-theme-preview-status-default-value="{{ 'themes.status_default'|trans }}"
+        data-theme-preview-activate-btn-value="{{ 'inventory.activate_btn'|trans }}"
+        data-theme-preview-error-value="{{ 'inventory.error_generic'|trans }}"
+    >
+        <section class="card">
+            <div class="city-header">
+                <div>
+                    <h2 style="margin:0;">{{ 'themes.heading'|trans }}</h2>
+                    <p class="muted">{{ 'themes.subtitle'|trans }}</p>
+                </div>
+                {% if isLoggedIn %}
+                    <a href="{{ path('app_inventory_page') }}" class="btn">{{ 'nav.inventory'|trans }}</a>
+                {% else %}
+                    <a href="{{ path('app_register') }}" class="btn btn-primary">{{ 'nav.register'|trans }}</a>
+                {% endif %}
+            </div>
+
+            <div class="theme-preview-banner" data-theme-preview-target="banner" hidden>
+                <span>
+                    {{ 'themes.preview_banner_prefix'|trans }}
+                    <strong data-theme-preview-target="bannerName"></strong>
+                </span>
+                <button
+                    type="button"
+                    class="btn"
+                    data-action="click->theme-preview#resetPreview"
+                >
+                    {{ 'themes.reset_preview_btn'|trans }}
+                </button>
+            </div>
+        </section>
+
+        <div class="alert" role="status" data-theme-preview-target="feedback" hidden></div>
+
+        <section class="card">
+            <div class="inventory-grid">
+                <article
+                    class="inventory-card {{ activeTheme is null ? 'is-active' : '' }}"
+                    data-theme-card
+                    data-theme-default="true"
+                    data-theme-css=""
+                    data-theme-name="{{ 'inventory.default_theme_name'|trans }}"
+                >
+                    <div class="inventory-card-media">
+                        <div class="theme-swatch theme-swatch--default" aria-hidden="true"></div>
+                    </div>
+                    <div>
+                        <h3 class="inventory-card-title">{{ 'inventory.default_theme_name'|trans }}</h3>
+                        <div class="inventory-badges" style="margin-top:0.35rem;">
+                            <span class="status-pill status-pill--owned">{{ 'themes.status_default'|trans }}</span>
+                            <span class="active-pill" data-theme-active-badge {% if activeTheme is not null %}hidden{% endif %}>
+                                {{ 'themes.status_active'|trans }}
+                            </span>
+                        </div>
+                        <p class="muted">{{ 'inventory.default_theme_note'|trans }}</p>
+                    </div>
+                    <div class="inventory-actions">
+                        <button
+                            type="button"
+                            class="btn"
+                            data-action="click->theme-preview#preview"
+                            data-theme-preview-btn
+                        >
+                            {{ 'themes.preview_btn'|trans }}
+                        </button>
+                        {% if isLoggedIn %}
+                            <button
+                                type="button"
+                                class="btn btn-primary"
+                                data-action="click->theme-preview#activateDefault"
+                                data-theme-default-activate-btn
+                                {% if activeTheme is null %}hidden{% endif %}
+                            >
+                                {{ 'themes.use_default_btn'|trans }}
+                            </button>
+                        {% endif %}
+                    </div>
+                </article>
+
+                {% for theme in themes %}
+                    <article
+                        class="inventory-card {{ theme.active ? 'is-active' : '' }}"
+                        data-theme-card
+                        data-theme-id="{{ theme.id }}"
+                        data-theme-css="{{ theme.cssPath }}"
+                        data-theme-name="{{ theme.name }}"
+                        data-theme-owned="{{ theme.owned ? 'true' : 'false' }}"
+                    >
+                        <div class="inventory-card-media">
+                            <div class="theme-swatch theme-swatch--{{ theme.slug }}" aria-hidden="true"></div>
+                        </div>
+                        <div>
+                            <h3 class="inventory-card-title">{{ theme.name }}</h3>
+                            <div class="inventory-badges" style="margin-top:0.35rem;">
+                                <span class="rarity-badge rarity-{{ theme.rarity }}">
+                                    {{ ('cosmetics.rarity.' ~ theme.rarity)|trans }}
+                                </span>
+                                {% if theme.owned %}
+                                    <span class="status-pill status-pill--owned" data-theme-owned-badge>{{ 'themes.status_owned'|trans }}</span>
+                                {% else %}
+                                    <span class="status-pill status-pill--locked">{{ 'themes.status_locked'|trans }}</span>
+                                {% endif %}
+                                <span class="active-pill" data-theme-active-badge {% if not theme.active %}hidden{% endif %}>
+                                    {{ 'themes.status_active'|trans }}
+                                </span>
+                            </div>
+                            {% if theme.probability > 0 %}
+                                <p class="muted">{{ 'themes.chance_label'|trans }}: {{ theme.probability|number_format(2, '.', '') }}%</p>
+                            {% endif %}
+                        </div>
+                        <div class="inventory-actions">
+                            <button
+                                type="button"
+                                class="btn"
+                                data-action="click->theme-preview#preview"
+                                data-theme-preview-btn
+                            >
+                                {{ 'themes.preview_btn'|trans }}
+                            </button>
+                            {% if isLoggedIn and theme.owned %}
+                                <button
+                                    type="button"
+                                    class="btn btn-primary"
+                                    data-action="click->theme-preview#activate"
+                                    data-theme-activate-btn
+                                    {% if theme.active %}hidden{% endif %}
+                                >
+                                    {{ 'inventory.activate_btn'|trans }}
+                                </button>
+                            {% elseif isLoggedIn %}
+                                <a href="{{ path('app_lottery_page') }}" class="btn">{{ 'themes.unlock_in_lottery'|trans }}</a>
+                            {% else %}
+                                <a href="{{ path('app_login') }}" class="btn">{{ 'nav.login'|trans }}</a>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="card">
+            <h3 style="margin-top:0;">{{ 'themes.demo_heading'|trans }}</h3>
+            <p class="muted" style="margin-bottom:0.9rem;">{{ 'themes.demo_subtitle'|trans }}</p>
+            <div class="theme-demo-grid">
+                <article class="daily-tile">
+                    <div class="daily-date">{{ 'themes.demo_city'|trans }}</div>
+                    <div class="daily-temp">21.5 {{ 'weather.temperature_unit'|trans }}</div>
+                    <span class="condition-badge">{{ 'themes.demo_condition'|trans }}</span>
+                </article>
+                <div class="theme-demo-actions">
+                    <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                        <button type="button" class="btn btn-primary">{{ 'themes.demo_primary_btn'|trans }}</button>
+                        <button type="button" class="btn">{{ 'themes.demo_secondary_btn'|trans }}</button>
+                    </div>
+                    <div class="alert alert-success" style="margin:0;">{{ 'themes.demo_alert'|trans }}</div>
+                </div>
+            </div>
+        </section>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    <script src="https://unpkg.com/@hotwired/stimulus@3.2.2/dist/stimulus.umd.js"></script>
+    <script src="{{ asset('js/theme-preview.js') }}"></script>
+{% endblock %}

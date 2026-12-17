@@ -3,6 +3,7 @@ app:
 
 nav:
     home: "Weather"
+    themes: "Themes"
     login: "Log in"
     register: "Register"
     logout: "Log out"
@@ -69,8 +70,6 @@ error:
     server_error: "An unexpected server error occurred."
 
 confirm:
-    delete_city: "Delete this city and all its stations and forecasts?"
-    delete_station: "Delete this station and all its forecasts?"
     delete_record: "Are you sure you want to delete the selected record?"
     trade_up_destroy: "Are you sure you want to destroy 10 common items to roll 1 higher-rarity item?"
 
@@ -157,3 +156,25 @@ auth:
     benefit_daily_tokens: "Daily +100 free tokens awarded on your first login each day."
     benefit_wheel: "Access to the Wheel of Fortune to unlock rare cosmetic items."
     benefit_cosmetics: "Personal inventory of weather-reactive characters and CSS themes."
+
+themes:
+    page_title: "Theme preview"
+    heading: "Themes Catalog"
+    subtitle: "Test any theme with instant live preview without saving changes, or permanently equip an unlocked style."
+    preview_banner_prefix: "Live preview active:"
+    reset_preview_btn: "Exit preview"
+    preview_btn: "Live preview"
+    status_active: "Active"
+    status_owned: "Owned"
+    status_locked: "Locked"
+    status_default: "Default"
+    chance_label: "Drop chance"
+    unlock_in_lottery: "Unlock in Wheel of Fortune"
+    use_default_btn: "Use default"
+    demo_heading: "Sample UI components in current theme"
+    demo_subtitle: "This preview demonstrates how cards, buttons, and alerts adapt to the selected theme."
+    demo_city: "Warsaw, Poland"
+    demo_condition: "Sunny"
+    demo_primary_btn: "Primary button"
+    demo_secondary_btn: "Secondary button"
+    demo_alert: "Sample notification styled with the selected theme."

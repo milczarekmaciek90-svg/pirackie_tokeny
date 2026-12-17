@@ -21,6 +21,11 @@
                     class="nav-link {{ currentRoute == 'app_home' ? 'is-active' : '' }}"
                     {% if currentRoute == 'app_home' %}aria-current="page"{% endif %}
                 >{{ 'nav.home'|trans }}</a>
+                <a
+                    href="{{ path('app_themes_preview') }}"
+                    class="nav-link {{ currentRoute == 'app_themes_preview' ? 'is-active' : '' }}"
+                    {% if currentRoute == 'app_themes_preview' %}aria-current="page"{% endif %}
+                >{{ 'nav.themes'|trans }}</a>
                 {% if app.user %}
                     <a
                         href="{{ path('app_lottery_page') }}"

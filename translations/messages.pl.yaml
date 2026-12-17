@@ -3,6 +3,7 @@ app:
 
 nav:
     home: "Pogoda"
+    themes: "Motywy"
     login: "Zaloguj się"
     register: "Rejestracja"
     logout: "Wyloguj się"
@@ -69,8 +70,6 @@ error:
     server_error: "Wystąpił nieoczekiwany błąd serwera."
 
 confirm:
-    delete_city: "Usunąć miejscowość wraz ze stacjami i prognozami?"
-    delete_station: "Usunąć stację wraz z prognozami?"
     delete_record: "Czy na pewno chcesz usunąć wybrany rekord?"
     trade_up_destroy: "Czy na pewno chcesz zniszczyć 10 pospolitych przedmiotów w zamian za 1 losowy wyższej rzadkości?"
 
@@ -157,3 +156,25 @@ auth:
     benefit_daily_tokens: "Codziennie +100 darmowych tokenów za pierwsze logowanie danego dnia."
     benefit_wheel: "Dostęp do Koła Fortuny i losowania rzadkich nagród kosmetycznych."
     benefit_cosmetics: "Własny ekwipunek dynamicznych postaci pogodowych oraz motywów CSS."
+
+themes:
+    page_title: "Podgląd motywów"
+    heading: "Katalog motywów"
+    subtitle: "Sprawdź wszystkie motywy na żywo bez zapisywania zmian albo aktywuj odblokowany styl na stałe."
+    preview_banner_prefix: "Aktywny podgląd na żywo:"
+    reset_preview_btn: "Zakończ podgląd"
+    preview_btn: "Podgląd na żywo"
+    status_active: "Aktywny"
+    status_owned: "Posiadany"
+    status_locked: "Zablokowany"
+    status_default: "Domyślny"
+    chance_label: "Szansa trafienia"
+    unlock_in_lottery: "Zdobądź w Kole Fortuny"
+    use_default_btn: "Użyj domyślnego"
+    demo_heading: "Przykładowe komponenty w aktywnym motywie"
+    demo_subtitle: "Poniższy podgląd pokazuje, jak wyglądają karty, przyciski oraz komunikaty w wybranym motywie."
+    demo_city: "Warszawa, Polska"
+    demo_condition: "Słonecznie"
+    demo_primary_btn: "Główny przycisk"
+    demo_secondary_btn: "Przycisk pomocniczy"
+    demo_alert: "Przykładowe powiadomienie o zapisaniu zmian w wybranym motywie."
